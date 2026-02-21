@@ -72,6 +72,7 @@ WSGI_APPLICATION = 'eventhub.wsgi.application'
 # Database
 # https://docs.djangoproject.com/en/6.0/ref/settings/#databases
 
+#Where you will add POSTGRES data base info 
 DATABASES = {
     'default': {
         'ENGINE': 'django.db.backends.sqlite3',
