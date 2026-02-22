@@ -1,0 +1,16 @@
+# Sprint 1 – Weekly Scrum Report
+Scrum Master:  
+
+## Week 1
+Date: 2/10 - 2/16
+
+1️. What tasks did I work on / complete?
+2️. What am I planning to work on next?
+3️. What tasks are blocked?
+
+## Week 2
+Date: 2/17 - 2/23
+
+1️. What tasks did I work on / complete?
+2️. What am I planning to work on next?
+3️. What tasks are blocked?
