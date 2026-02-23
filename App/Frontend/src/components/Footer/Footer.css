@@ -1,0 +1,20 @@
+.footer {
+  margin-top: 80px;
+  padding: 40px;
+  background: #111827;
+  color: white;
+}
+
+.footer-content {
+  max-width: 1100px;
+  margin: auto;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.footer a {
+  margin-left: 20px;
+  color: #d1d5db;
+  text-decoration: none;
+}
