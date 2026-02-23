@@ -6,9 +6,6 @@ Mulugeta Girmay, Vicki Liang, Owen Semersky, Alfredo Perry
 Contributions:
 TBD
 
-Link to journal:
-TBD
-
 Link to project board:
 https://docs.google.com/spreadsheets/d/1IHP943rqmo9XtsXIcXDopeYIaUtSqWvWPtc5sxz6O4w/edit?gid=1404028223#gid=1404028223
 
