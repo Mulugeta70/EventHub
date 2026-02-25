@@ -15,7 +15,7 @@ Creation of all user stories and assigned user story points.
 Pick items from product backlog to complete during the second week of sprint 1.  
 
 
-3️. What tasks are blocked?
+3️. What tasks are blocked?  
 All subsequent tasks are currently blocked until user stories are picked to work on.  
 
 ## Week 2
@@ -30,13 +30,13 @@ Mulugeta:
 Created frontend pages for user registration and login.  
 Created initial frontend pages for event functionality.  
 
-Alfredo:
+Alfredo:  
 Set up Django backend functionality for the project.  
 Initialized administrator privileges.  
 
 2️. What am I planning to work on next?  
 Connect/integrate the three components made in sprint 1, planned for sprint 2.  
   
-3️. What tasks are blocked?
+3️. What tasks are blocked?  
 Adding records to the database from the frontend pages is blocked until they are properly connected.  
 This blocks any proper functionality of the app until complete and connected.
