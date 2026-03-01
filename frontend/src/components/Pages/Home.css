@@ -1,50 +1,49 @@
-.home-container {
-  padding-bottom: 80px;
-}
-
-.hero-section {
-  padding: 120px 20px 80px;
+.home {
   text-align: center;
-  color: white;
+  padding-top: 60px;
 }
 
-.hero-content {
-  max-width: 700px;
-  margin: auto;
-}
-
-.hero-content h1 {
-  font-size: 48px;
+.hero h1 {
+  font-size: 52px;
+  font-weight: 800;
   margin-bottom: 20px;
 }
 
-.hero-content p {
+.hero h1 span {
+  background: linear-gradient(90deg, #38bdf8, #a78bfa);
+  -webkit-background-clip: text;
+  color: transparent;
+}
+
+.hero p {
   font-size: 18px;
-  opacity: 0.85;
-  margin-bottom: 30px;
+  color: rgba(255, 255, 255, 0.75);
+  max-width: 700px;
+  margin: auto;
+  margin-bottom: 40px;
 }
 
-.hero-button {
-  padding: 14px 28px;
-  border-radius: 999px;
-  background: linear-gradient(135deg, #635bff, #8b82ff);
-  color: white;
-  text-decoration: none;
-  font-weight: 600;
-  transition: 0.3s ease;
+.hero-buttons {
+  display: flex;
+  justify-content: center;
+  gap: 20px;
 }
 
-.hero-button:hover {
-  transform: translateY(-3px);
-  box-shadow: 0 10px 25px rgba(99, 91, 255, 0.4);
+.stats {
+  margin-top: 100px;
+  display: flex;
+  justify-content: center;
+  gap: 80px;
+  flex-wrap: wrap;
 }
 
-.dashboard-section {
-  text-align: center;
-  padding: 60px 20px;
-  color: white;
+.stat h2 {
+  font-size: 36px;
+  background: linear-gradient(90deg, #38bdf8, #a78bfa);
+  -webkit-background-clip: text;
+  color: transparent;
 }
 
-.dashboard-section h2 {
-  font-size: 28px;
+.stat p {
+  color: rgba(255, 255, 255, 0.7);
 }

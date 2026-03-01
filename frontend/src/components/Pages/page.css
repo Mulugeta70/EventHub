@@ -1,23 +1,20 @@
 .legal-page {
+  display: flex;
+  justify-content: center;
+  padding-top: 20px;
+}
+
+.legal-card {
   max-width: 900px;
-  margin: 60px auto;
   padding: 40px;
-  background: white;
-  border-radius: 12px;
-  box-shadow: 0 5px 20px rgba(0,0,0,0.05);
+  border-radius: 18px;
+  background: rgba(255, 255, 255, 0.06);
+  border: 1px solid var(--stroke);
+  backdrop-filter: blur(18px);
+  line-height: 1.7;
 }
 
-.legal-page h1 {
-  margin-bottom: 30px;
-}
-
-.legal-page h3 {
-  margin-top: 25px;
-  color: #2563eb;
-}
-
-.legal-page p {
-  margin-top: 10px;
-  line-height: 1.6;
-  color: #444;
+.legal-card h2,
+.legal-card h3 {
+  color: var(--brand1);
 }

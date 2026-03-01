@@ -3,6 +3,7 @@ import "./page.css";
 export default function Privacy() {
   return (
     <div className="legal-page">
+    <div className="legal-card">
       <h1>Privacy Policy</h1>
 
       <h3>Information We Collect</h3>
@@ -34,6 +35,7 @@ export default function Privacy() {
         You may request deletion of your account and associated data at any
         time.
       </p>
+     </div>
     </div>
   );
 }

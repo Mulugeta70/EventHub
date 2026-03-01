@@ -14,6 +14,7 @@ export default function Register() {
   const [name, setName] = useState("");
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
+  const [role, setRole] = useState<"user" | "organizer">("user");
 
   const [formError, setFormError] = useState<string | null>(null);
 
@@ -31,7 +32,7 @@ export default function Register() {
       name,
       email,
       password,
-      role: "user",
+      role,
     });
 
     if (!res.ok) return setFormError(res.message || "Could not create account.");
@@ -46,7 +47,7 @@ export default function Register() {
           <div className="auth-left">
             <div className="auth-badge">Create your account</div>
             <h1 className="auth-title">Join events in seconds</h1>
-            <p className="p">Sign up to register, save tickets, and explore what’s next.</p>
+            <p className="p">Sign up to register, publish events, and explore what’s next.</p>
           </div>
 
           <div className="auth-right">
@@ -58,7 +59,22 @@ export default function Register() {
               <input className="input" value={email} onChange={(e) => setEmail(e.target.value)} />
 
               <label className="label" style={{ marginTop: 12 }}>Password</label>
-              <input className="input" type="password" value={password} onChange={(e) => setPassword(e.target.value)} />
+              <input
+                className="input"
+                type="password"
+                value={password}
+                onChange={(e) => setPassword(e.target.value)}
+              />
+
+              <label className="label" style={{ marginTop: 12 }}>Account Type</label>
+              <select
+                className="input"
+                value={role}
+                onChange={(e) => setRole(e.target.value as "user" | "organizer")}
+              >
+                <option value="user">User</option>
+                <option value="organizer">Organizer</option>
+              </select>
 
               {formError && <div className="error">{formError}</div>}
 
@@ -67,7 +83,8 @@ export default function Register() {
               </button>
 
               <div className="auth-links">
-                By signing up you agree to our <Link to="/terms">Terms</Link> and <Link to="/privacy">Privacy Policy</Link>.
+                By signing up you agree to our <Link to="/terms">Terms</Link> and{" "}
+                <Link to="/privacy">Privacy Policy</Link>.
               </div>
 
               <div className="auth-links" style={{ marginTop: 10 }}>
