@@ -21,8 +21,8 @@ class RegisterView(APIView):
         return Response(
             {
                 "user": {
-                    "id": user.id,
-                    "email": user.email,
+                    "id": user.id, # type: ignore
+                    "email": user.email, # type: ignore
                     "first_name": getattr(user, "first_name", ""),
                     "last_name": getattr(user, "last_name", ""),
                 }
@@ -42,3 +42,5 @@ class LoginView(APIView):
                 "message": "We should set up JWT tokens"
             }
         )
+    
+
