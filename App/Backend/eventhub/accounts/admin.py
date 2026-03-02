@@ -8,13 +8,13 @@ from .models import Organizer, User
 class UserAdmin(BaseUserAdmin):
 	model = User
 	ordering = ("email",)
-	list_display = ("email", "first_name", "last_name", "is_staff", "is_active")
+	list_display = ("email", "first_name", "last_name", "user_type", "is_staff", "is_active")
 	list_filter = ("user_type", "is_staff", "is_active", "is_superuser")
 	search_fields = ("email", "first_name", "last_name")
 
 	fieldsets = (
 		(None, {"fields": ("email", "password")}),
-		("Personal info", {"fields": ("first_name", "last_name")}),
+		("Personal info", {"fields": ("first_name", "last_name", "user_type")}),
 		(
 			"Permissions",
 			{
@@ -42,6 +42,7 @@ class UserAdmin(BaseUserAdmin):
 					"password2",
 					"first_name",
 					"last_name",
+					"user_type",
 					"is_staff",
 					"is_active",
 				),
