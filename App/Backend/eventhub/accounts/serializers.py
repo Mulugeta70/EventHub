@@ -99,7 +99,7 @@ class UserSerializer(serializers.ModelSerializer):
     Excludes sensitive fields like password and permissions. Can be extended
     to include related Organizer info if needed.
     """
-
+    user_type = serializers.SerializerMethodField()
     company = serializers.CharField(source="organizer_profile.company", read_only=True)
     website = serializers.CharField(source="organizer_profile.website", read_only=True)
 
@@ -107,24 +107,24 @@ class UserSerializer(serializers.ModelSerializer):
         model = User
         fields = (
             "id", "email", "first_name", "last_name",
-            "company", "website"
+            "user_type", "company", "website"
         )
         
-        def get_user_type(self, obj):
-            if hasattr(obj, "organizer_profile"):
-                return "organizer"
-            else:
-                return "attendee"
+    def get_user_type(self, obj):
+        if hasattr(obj, "organizer_profile"):
+            return "organizer"
+        else:
+            return "attendee"
             
-        def get_company(self, obj):
-            if hasattr(obj, "organizer_profile"):
-                return obj.organizer_profile.company
-            return ""
+    def get_company(self, obj):
+        if hasattr(obj, "organizer_profile"):
+            return obj.organizer_profile.company
+        return ""
         
-        def get_website(self, obj):
-            if hasattr(obj, "organizer_profile"):
-                return obj.organizer_profile.website
-            return ""
+    def get_website(self, obj):
+        if hasattr(obj, "organizer_profile"):
+            return obj.organizer_profile.website
+        return ""
 
 # class LoginSerializer(serializers.Serializer):
 #     """Serializer for user login.
