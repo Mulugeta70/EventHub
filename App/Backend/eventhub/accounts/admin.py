@@ -8,6 +8,7 @@ from django.contrib import admin
 from django.contrib.auth.admin import UserAdmin as BaseUserAdmin
 
 from .models import Organizer, User
+from events.models import Event, Ticket
 
 
 @admin.register(User)
@@ -82,3 +83,28 @@ class UserAdmin(BaseUserAdmin):
 # 	"""
 # 	list_display = ("company", "website", "user")
 # 	search_fields = ("company", "website", "user__email")
+
+@admin.register(Event)
+class MyModelAdmin(admin.ModelAdmin):
+	'''Admin interface for Event model.
+		
+	Displays most Event details with linked Organizer id.
+	'''
+	model = Event
+
+	# List view configuration
+	ordering = ("event_id",)
+	list_display = ("event_id", "title", "datetime", "location", "capacity", "created_at", "organizer")
+
+@admin.register(Ticket)
+class MyModelAdmin(admin.ModelAdmin):
+	'''Admin interface for Event model.
+		
+	Displays all Event details with linked Organizer id.
+	'''
+
+	model = Ticket
+
+	# List view configuration
+	ordering = ("ticket_id",)
+	list_display = ("ticket_id", "created_at", "event_id", "user_id")
