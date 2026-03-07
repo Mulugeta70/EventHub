@@ -222,3 +222,44 @@
   border: 1px dashed rgba(255, 255, 255, 0.16);
   color: rgba(255, 255, 255, 0.72);
 }
+
+
+
+.event-actions {
+  display: flex;
+  gap: 12px;
+  margin-top: 16px;
+}
+
+.btn-action {
+  flex: 1;
+  padding: 10px;
+  border-radius: 10px;
+  font-weight: 600;
+  cursor: pointer;
+  text-align: center;
+  transition: 0.2s ease;
+  text-decoration: none;
+}
+
+.btn-action.primary {
+  background: linear-gradient(90deg, #38bdf8, #a78bfa);
+  border: none;
+  color: #0b1222;
+}
+
+.btn-action.ghost {
+  background: transparent;
+  border: 1px solid rgba(255,255,255,0.2);
+  color: white;
+}
+
+.btn-action.secondary {
+  background: rgba(255,255,255,0.08);
+  border: 1px solid rgba(255,255,255,0.2);
+  color: white;
+}
+
+.btn-action:hover {
+  transform: translateY(-2px);
+}

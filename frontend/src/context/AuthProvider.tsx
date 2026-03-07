@@ -3,56 +3,74 @@ import type { ReactNode } from "react";
 import { AuthContext } from "./AuthContext";
 import type { User } from "../types/types";
 
-const LS_USERS = "eh_users_v1";
-const LS_CURRENT = "eh_currentUser_v1";
-
-function readUsers(): User[] {
-  return JSON.parse(localStorage.getItem(LS_USERS) || "[]");
-}
-
-function writeUsers(users: User[]) {
-  localStorage.setItem(LS_USERS, JSON.stringify(users));
-}
+import {
+  loginUser,
+  registerUser,
+  getProfile,
+  logoutUser,
+} from "../api/api";
 
 export function AuthProvider({ children }: { children: ReactNode }) {
-  const [currentUser, setCurrentUser] = useState<User | null>(() =>
-    JSON.parse(localStorage.getItem(LS_CURRENT) || "null")
-  );
 
-  const register = (u: User) => {
-    const users = readUsers();
-    const exists = users.some(
-      (x) => x.email.toLowerCase() === u.email.toLowerCase()
-    );
-    if (exists) return { ok: false, message: "Email already exists." };
+  const [currentUser, setCurrentUser] = useState<User | null>(null);
 
-    users.push(u);
-    writeUsers(users);
-    return { ok: true };
+  const register = async (data: {
+    first_name: string;
+    last_name: string;
+    email: string;
+    password: string;
+    user_type: "attendee" | "organizer";
+    company?: string;
+    website?: string;
+  }) => {
+
+    try {
+
+      await registerUser(data);
+      return { ok: true };
+
+    } catch (err: any) {
+
+      return {
+        ok: false,
+        message: err.message || "Registration failed",
+      };
+
+    }
   };
 
-  const login = (email: string, password: string) => {
-    const users = readUsers();
-    const found = users.find(
-      (u) =>
-        u.email.toLowerCase() === email.toLowerCase() &&
-        u.password === password
-    );
+  const login = async (email: string, password: string) => {
 
-    if (!found) return { ok: false, message: "Invalid credentials." };
+    try {
+      await loginUser(email, password);
+      const profile = await getProfile();
+      setCurrentUser(profile);
+      return { ok: true };
 
-    setCurrentUser(found);
-    localStorage.setItem(LS_CURRENT, JSON.stringify(found));
-    return { ok: true };
+    } catch (err: any) {
+
+      return {
+        ok: false,
+        message: err.message || "Login failed",
+      };
+
+    }
   };
 
   const logout = () => {
+
+    logoutUser();
+
     setCurrentUser(null);
-    localStorage.removeItem(LS_CURRENT);
   };
 
   const value = useMemo(
-    () => ({ currentUser, register, login, logout }),
+    () => ({
+      currentUser,
+      register,
+      login,
+      logout,
+    }),
     [currentUser]
   );
 

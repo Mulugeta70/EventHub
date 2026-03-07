@@ -16,7 +16,7 @@ export default function Navbar() {
 
         {currentUser && <Link to="/tickets">My Tickets</Link>}
 
-        {currentUser?.role === "organizer" && <Link to="/create">Create Event</Link>}
+        {currentUser?.user_type=== "organizer" && <Link to="/create">Create Event</Link>}
       </div>
 
       <div className="nav-right">
