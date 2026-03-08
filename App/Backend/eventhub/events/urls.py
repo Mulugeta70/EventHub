@@ -1,0 +1,26 @@
+from django.urls import path
+from .api_views import Create_Event_View, Delete_Event_View, Get_All_Events
+
+from rest_framework_simplejwt.views import (
+    TokenObtainPairView,
+    TokenRefreshView,
+)
+
+""" Defines URL patterns for the events app, mapping endpoints to API views 
+    for event
+    - creation
+    - deletion
+    - fetching all events
+"""
+urlpatterns = [
+    # post
+    path("create/", Create_Event_View.as_view(), name="create"),
+    
+    # post
+    path("delete/<int:event_id>/", Delete_Event_View.as_view(), name="delete"),
+    
+    # get
+    path("all/", Get_All_Events.as_view(),name="all_events")
+    
+
+]
