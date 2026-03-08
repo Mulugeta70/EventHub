@@ -36,7 +36,7 @@ class Delete_Event_View(APIView):
 class Get_All_Events(APIView):
     permission_classes = [IsAuthenticated] # allow any logged in user
     
-    def get(self):
+    def get(self, request):
         events = Event.objects.all().order_by("-created_at")
         serializer = EventSerializer(events, many=True)
         return Response(serializer.data, status=status.HTTP_200_OK)
