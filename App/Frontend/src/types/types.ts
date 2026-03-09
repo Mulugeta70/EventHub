@@ -1,20 +1,28 @@
-export type Role = "user" | "organizer";
+export type Role = "attendee" | "organizer";
 
 export interface User {
-  id: string;
-  name: string;
+  id: number;
   email: string;
-  password: string;
-  role: Role;
+  first_name: string;
+  last_name: string;
+  company?: string;
+  website?: string;
+  user_type: Role;
 }
 
 export interface EventItem {
   id: string;
   title: string;
   description: string;
-  date: string;       
+  datetime: string;
   location: string;
   capacity: number;
-  organizerId: string;
-  registeredUsers: string[];
+  organizer_id: number;
+}
+
+export interface Ticket {
+  id: string;
+  event_id: string;
+  user_id: number;
+  purchased_at?: string;
 }

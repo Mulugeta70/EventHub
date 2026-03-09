@@ -4,9 +4,12 @@ import "./Footer.css";
 export default function Footer() {
   return (
     <footer className="footer">
-      <div className="footer-content">
-        <p>© 2026 EventHub. All rights reserved.</p>
-        <div>
+      <div className="footer-inner">
+        <div className="footer-left">
+          © 2026 EventHub. All rights reserved.
+        </div>
+
+        <div className="footer-links">
           <Link to="/about">About</Link>
           <Link to="/terms">Terms</Link>
           <Link to="/privacy">Privacy</Link>
