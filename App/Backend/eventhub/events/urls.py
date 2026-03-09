@@ -20,7 +20,7 @@ urlpatterns = [
     path("delete/<int:event_id>/", Delete_Event_View.as_view(), name="delete"),
     
     # get
-    path("all/", Get_All_Events.as_view(),name="all_events")
+    path("all/", Get_All_Events.as_view(),name="all_events"),
     
     # post 
     path("register/<int:event_id>/", Register_For_Event_View.as_view(), name="register")
