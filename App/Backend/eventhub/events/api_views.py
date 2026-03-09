@@ -61,3 +61,20 @@ class Register_For_Event_View(APIView):
             return Response({"detail": "Already registered."}, status=status.HTTP_409_CONFLICT)
 
         return Response(TicketSerializer(ticket).data, status=status.HTTP_201_CREATED)
+    
+class Unregister_For_Event_View(APIView):
+    permission_classes = [IsAuthenticated]
+    
+    def post(self, request, event_id: int):
+        event = get_object_or_404(Event, event_id=event_id)
+    
+        deleted_count, _ = Ticket.objects.filter(
+            user=request.user,
+            event=event
+        ).delete()        
+        
+        if deleted_count == 0:
+            #There was no ticket with the account and associated event
+            return Response({"detail": "Not registered."}, status=status.HTTP_404_NOT_FOUND)
+
+        return Response(status=status.HTTP_204_NO_CONTENT)
