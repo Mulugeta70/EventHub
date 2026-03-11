@@ -16,7 +16,7 @@ urlpatterns = [
     # post
     path("create/", Create_Event_View.as_view(), name="create"),
     
-    # post
+    # delete
     path("delete/<int:event_id>/", Delete_Event_View.as_view(), name="delete"),
     
     # get
