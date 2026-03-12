@@ -44,7 +44,7 @@ export default function MyTickets() {
 
     try {
 
-      await request(`/tickets/${ticketId}/`, {
+      await request(`/event/unregister/${ticketId}/`, {
         method: "DELETE",
       });
 

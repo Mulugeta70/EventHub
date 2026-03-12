@@ -1,4 +1,4 @@
-const API_BASE = "http://localhost:8000";
+const API_BASE = "http://127.0.0.1:8000/";
 
 let accessToken: string | null = null;
 let refreshToken: string | null = null;
@@ -20,7 +20,7 @@ async function refreshAccessToken(): Promise<string | null> {
 
   if (!refreshToken) return null;
 
-  const res = await fetch(`${API_BASE}/account/login`, {
+  const res = await fetch(`${API_BASE}/account/api/login/refresh`, {
     method: "POST",
     headers: {
       "Content-Type": "application/json",
@@ -88,7 +88,7 @@ LOGIN
 */
 export async function loginUser(email: string, password: string) {
 
-  const res = await fetch(`${API_BASE}/account/login`, {
+  const res = await fetch(`${API_BASE}/account/api/login/`, {
     method: "POST",
     headers: {
       "Content-Type": "application/json",
@@ -123,7 +123,7 @@ export async function registerUser(payload: {
   website?: string;
 }) {
 
-  const res = await fetch(`${API_BASE}/account/register`, {
+  const res = await fetch("http://127.0.0.1:8000/account/api/auth/register/", {
     method: "POST",
     headers: {
       "Content-Type": "application/json",
@@ -144,7 +144,7 @@ PROFILE
 */
 export async function getProfile() {
 
-  const res = await request("/account/profile");
+  const res = await request("/account/api/auth/profile/");
 
   if (!res.ok) {
     throw new Error("Failed to load profile");

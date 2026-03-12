@@ -20,7 +20,7 @@ export default function EventList() {
     async function loadEvents() {
       try {
 
-        const res = await request("/events/");
+        const res = await request("/event/all/");
 
         if (!res.ok) {
           throw new Error("Failed to load events");
@@ -70,7 +70,7 @@ export default function EventList() {
 
     try {
 
-      const res = await request("/tickets/", {
+      const res = await request("/event/register/${event_id}/", {
         method: "POST",
         headers: {
           "Content-Type": "application/json"
