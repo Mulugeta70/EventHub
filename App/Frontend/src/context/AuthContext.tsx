@@ -1,11 +1,25 @@
 import { createContext } from "react";
 import type { User } from "../types/types";
 
-export type AuthState = {
+export interface AuthContextType {
   currentUser: User | null;
-  register: (u: User) => { ok: boolean; message?: string };
-  login: (email: string, password: string) => { ok: boolean; message?: string };
-  logout: () => void;
-};
 
-export const AuthContext = createContext<AuthState | undefined>(undefined);
+  login: (
+    email: string,
+    password: string
+  ) => Promise<{ ok: boolean; message?: string }>;
+
+  register: (data: {
+    first_name: string;
+    last_name: string;
+    email: string;
+    password: string;
+    user_type: "attendee" | "organizer";
+    company?: string;
+    website?: string;
+  }) => Promise<{ ok: boolean; message?: string }>;
+
+  logout: () => void;
+}
+
+export const AuthContext = createContext<AuthContextType | null>(null);

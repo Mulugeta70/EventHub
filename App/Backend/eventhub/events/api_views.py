@@ -1,0 +1,80 @@
+from django.shortcuts import render
+
+from rest_framework.views import APIView
+from rest_framework.response import Response
+from rest_framework.permissions import IsAuthenticated
+from rest_framework import status
+
+from .models import Event, Ticket
+from .permissions import IsOrganizer
+from .serializers import EventSerializer, TicketSerializer
+from django.shortcuts import get_object_or_404
+
+from django.db import IntegrityError, transaction
+
+
+# Create your views here.
+
+class Create_Event_View(APIView):
+    permission_classes = [IsAuthenticated, IsOrganizer]  # only allow authenticated organizers
+    
+    def post(self, request):
+        serializer = EventSerializer(data=request.data, context={"request": request})
+        serializer.is_valid(raise_exception=True)
+        event = serializer.save()
+        return Response(EventSerializer(event).data, status=status.HTTP_201_CREATED)
+    
+class Delete_Event_View(APIView):
+    permission_classes = [IsAuthenticated, IsOrganizer] # only allow authenticated organizers
+    
+    def delete(self, request, event_id: int):
+        event = get_object_or_404(Event, event_id=event_id)
+        
+        if event.organizer != request.user:
+            return Response({"detail": "Not allowed."}, status=status.HTTP_403_FORBIDDEN)
+        
+        event.delete()
+        return Response(status=status.HTTP_204_NO_CONTENT)
+    
+class Get_All_Events(APIView):
+    permission_classes = [IsAuthenticated] # allow any logged in user
+    
+    def get(self, request):
+        events = Event.objects.all().order_by("-created_at")
+        serializer = EventSerializer(events, many=True)
+        return Response(serializer.data, status=status.HTTP_200_OK)
+    
+class Register_For_Event_View(APIView):
+    permission_classes = [IsAuthenticated]
+
+    @transaction.atomic
+    def post(self, request, event_id: int):
+        # lock the event row inside the transaction
+        event = Event.objects.select_for_update().get(event_id=event_id)
+
+        if Ticket.objects.filter(event=event).count() >= event.capacity:
+            return Response({"detail": "Event is full."}, status=status.HTTP_409_CONFLICT)
+
+        try:
+            ticket = Ticket.objects.create(user=request.user, event=event)
+        except IntegrityError:
+            return Response({"detail": "Already registered."}, status=status.HTTP_409_CONFLICT)
+
+        return Response(TicketSerializer(ticket).data, status=status.HTTP_201_CREATED)
+    
+class Unregister_For_Event_View(APIView):
+    permission_classes = [IsAuthenticated]
+    
+    def post(self, request, event_id: int):
+        event = get_object_or_404(Event, event_id=event_id)
+    
+        deleted_count, _ = Ticket.objects.filter(
+            user=request.user,
+            event=event
+        ).delete()        
+        
+        if deleted_count == 0:
+            #There was no ticket with the account and associated event
+            return Response({"detail": "Not registered."}, status=status.HTTP_404_NOT_FOUND)
+
+        return Response(status=status.HTTP_204_NO_CONTENT)

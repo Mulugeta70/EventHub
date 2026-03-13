@@ -1,32 +1,44 @@
-import { useAuth } from "../../context/useAuth";
 import { Link } from "react-router-dom";
 import "./Home.css";
 
 export default function Home() {
-  const { currentUser } = useAuth();
-
   return (
-    <div className="home-container">
-      {!currentUser ? (
-        <section className="hero-section">
-          <div className="hero-content">
-            <h1>Discover experiences that inspire you.</h1>
-            <p>
-              Join events, connect with communities, and manage everything in one place.
-            </p>
-            <Link to="/register" className="hero-button">
-              Get Started
-            </Link>
-          </div>
-        </section>
-      ) : (
-        <section className="dashboard-section">
-          <h2>Welcome back, {currentUser.name} 👋</h2>
-          <p>Explore events or create your own below.</p>
-        </section>
-      )}
+    <div className="home">
+      <section className="hero">
+        <h1>
+          Discover experiences that <span>inspire you.</span>
+        </h1>
 
-      
+        <p>
+          Join events, connect with communities, and manage everything in one place.
+        </p>
+
+        <div className="hero-buttons">
+          <Link to="/explore" className="btn primary">
+            Explore Events
+          </Link>
+          <Link to="/register" className="btn light">
+            Get Started
+          </Link>
+        </div>
+      </section>
+
+      <section className="stats">
+        <div className="stat">
+          <h2>1K+</h2>
+          <p>Active Events</p>
+        </div>
+
+        <div className="stat">
+          <h2>20K+</h2>
+          <p>Registered Users</p>
+        </div>
+
+        <div className="stat">
+          <h2>98%</h2>
+          <p>User Satisfaction</p>
+        </div>
+      </section>
     </div>
   );
 }

@@ -3,6 +3,7 @@ import "./page.css";
 export default function Terms() {
   return (
     <div className="legal-page">
+      <div className="legal-card">
       <h1>Terms & Conditions</h1>
 
       <h3>1. Acceptance of Terms</h3>
@@ -34,6 +35,7 @@ export default function Terms() {
         We reserve the right to update these terms at any time without prior
         notice.
       </p>
+    </div>
     </div>
   );
 }
