@@ -106,13 +106,14 @@ class Register_For_Event_View(APIView):
 
         return Response(TicketSerializer(ticket).data, status=status.HTTP_201_CREATED)
 
-class Get_My_Events(APIView):
-    person_permission_classes = [IsAuthenticated] # allow any logged in user to see their registered events
+
+class Get_My_Tickets(APIView):
+    permission_classes = [IsAuthenticated] # allow any logged in user to see their registered events
     
     def get(self, request):
         tickets = Ticket.objects.filter(user=request.user).select_related("event").order_by("-created_at")
         serializer = TicketSerializer(tickets, many=True)
-        return Response(serializer.data, status=status.HTTP_200_OK)     
+        return Response(serializer.data, status=status.HTTP_200_OK)
            
 class Unregister_For_Event_View(APIView):
     permission_classes = [IsAuthenticated]
@@ -141,12 +142,15 @@ class Get_My_Events_View(APIView):
 
     # Could maybe do NATURAL JOIN instead
     # Want all data about each event, but also need to know which events are being attended by this user
-
+    
     def get(self, request):
-        query = "SELECT * FROM events_event JOIN events_ticket ON events_event.event_id = events_ticket.event_id WHERE user_id = %s;"
-        
-        my_events = Event.objects.raw(query, [request.user.id])
-        serializer = EventSerializer(my_events, many=True)
+        events = (
+            Event.objects
+            .filter(ticket__user=request.user)
+            .distinct()
+            .order_by("-created_at")
+        )
+        serializer = EventSerializer(events, many=True)
         return Response(serializer.data, status=status.HTTP_200_OK)
 
 
