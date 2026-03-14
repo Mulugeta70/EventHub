@@ -11,6 +11,7 @@ from .serializers import EventSerializer, TicketSerializer
 from django.shortcuts import get_object_or_404
 
 from django.db import IntegrityError, transaction
+from django.db.models import Q
 
 
 
@@ -46,6 +47,16 @@ class Get_All_Events(APIView):
         serializer = EventSerializer(events, many=True)
         return Response(serializer.data, status=status.HTTP_200_OK)
     
+class Get_Search_Events(APIView):
+    permission_classes = [IsAuthenticated] # allow any logged in user
+    
+    def get(self, request):
+        query = request.query_params.get("q", "")
+        filters = Q(title__icontains=query) | Q(description__icontains=query) | Q(location__icontains=query)
+        events = Event.objects.filter(filters).order_by("-created_at")
+        serializer = EventSerializer(events, many=True)
+        return Response(serializer.data, status=status.HTTP_200_OK)
+    
 class Register_For_Event_View(APIView):
     permission_classes = [IsAuthenticated]
 
@@ -63,7 +74,15 @@ class Register_For_Event_View(APIView):
             return Response({"detail": "Already registered."}, status=status.HTTP_409_CONFLICT)
 
         return Response(TicketSerializer(ticket).data, status=status.HTTP_201_CREATED)
+
+class Get_My_Events(APIView):
+    person_permission_classes = [IsAuthenticated] # allow any logged in user to see their registered events
     
+    def get(self, request):
+        tickets = Ticket.objects.filter(user=request.user).select_related("event").order_by("-created_at")
+        serializer = TicketSerializer(tickets, many=True)
+        return Response(serializer.data, status=status.HTTP_200_OK)     
+           
 class Unregister_For_Event_View(APIView):
     permission_classes = [IsAuthenticated]
     
@@ -80,7 +99,7 @@ class Unregister_For_Event_View(APIView):
             return Response({"detail": "Not registered."}, status=status.HTTP_404_NOT_FOUND)
 
         return Response(status=status.HTTP_204_NO_CONTENT)
-
+    
 class Get_My_Events_View(APIView):
     permission_classes = [IsAuthenticated]
 
@@ -119,5 +138,3 @@ class Update_Event_View(generics.RetrieveUpdateAPIView):
             return Response(serializer.data)
         return Response(serializer.errors, status=status.HTTP_400_BAD_REQUEST)
 '''
-
-
