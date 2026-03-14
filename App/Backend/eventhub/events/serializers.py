@@ -25,6 +25,13 @@ class EventSerializer(serializers.ModelSerializer):
     def create(self, validated_data):
         request = self.context["request"]
         return Event.objects.create(organizer=request.user, **validated_data)
+    
+    # Placeholder for update method, likely not required
+    # I think Django has a default update method that should work for the event model/table
+    '''
+    def update(self, instance, validated_data):
+        # Logic for updating if needs to be overriden
+    '''
 
 class TicketSerializer(serializers.ModelSerializer):
     class Meta:

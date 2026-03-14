@@ -3,7 +3,7 @@ from django.shortcuts import render
 from rest_framework.views import APIView
 from rest_framework.response import Response
 from rest_framework.permissions import IsAuthenticated
-from rest_framework import status
+from rest_framework import status, generics
 
 from .models import Event, Ticket
 from .permissions import IsOrganizer
@@ -11,6 +11,8 @@ from .serializers import EventSerializer, TicketSerializer
 from django.shortcuts import get_object_or_404
 
 from django.db import IntegrityError, transaction
+
+
 
 
 # Create your views here.
@@ -78,3 +80,44 @@ class Unregister_For_Event_View(APIView):
             return Response({"detail": "Not registered."}, status=status.HTTP_404_NOT_FOUND)
 
         return Response(status=status.HTTP_204_NO_CONTENT)
+
+class Get_My_Events_View(APIView):
+    permission_classes = [IsAuthenticated]
+
+    # What this SQL query would look like
+    # SELECT *
+    # FROM event JOIN ticket ON event.event_id = ticket.event_id
+    # WHERE user_id = this_user_id;
+
+    # Could maybe do NATURAL JOIN instead
+    # Want all data about each event, but also need to know which events are being attended by this user
+
+    def get(self, request):
+        query = "SELECT * FROM events_event JOIN events_ticket ON events_event.event_id = events_ticket.event_id WHERE user_id = %s;"
+        
+        my_events = Event.objects.raw(query, [request.user.id])
+        serializer = EventSerializer(my_events, many=True)
+        return Response(serializer.data, status=status.HTTP_200_OK)
+
+
+class Update_Event_View(generics.RetrieveUpdateAPIView):
+    permission_classes = [IsAuthenticated]
+
+    queryset = Event.objects.all()
+    serializer_class = EventSerializer
+
+'''
+    def get_queryset(self):
+        # pk = Primary Key (event_id)
+        event_id = self.kwargs.get('event_id')
+        event = self.get_object(event_id)
+        serializer = EventSerializer(event, data=request.data, partial=True)
+
+        if serializer.is_valid():
+            # .save() calls internal update function, so it shouldn't need overriding
+            serializer.save()
+            return Response(serializer.data)
+        return Response(serializer.errors, status=status.HTTP_400_BAD_REQUEST)
+'''
+
+
