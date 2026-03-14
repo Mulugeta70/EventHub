@@ -11,6 +11,8 @@ from rest_framework_simplejwt.views import (
     - creation
     - deletion
     - fetching all events
+    - fetching certain user's events
+    - updating an event
 """
 urlpatterns = [
     # post

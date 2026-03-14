@@ -14,6 +14,8 @@ from django.db import IntegrityError, transaction
 from django.db.models import Q
 
 
+
+
 # Create your views here.
 
 class Create_Event_View(APIView):
