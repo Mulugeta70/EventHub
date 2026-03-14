@@ -1,5 +1,5 @@
 from django.urls import path
-from .api_views import Create_Event_View, Delete_Event_View, Get_All_Events, Get_Search_Events, Register_For_Event_View, Get_My_Events, Unregister_For_Event_View, Get_My_Events_View, Update_Event_View 
+from .api_views import Create_Event_View, Delete_Event_View, Get_All_Events, Get_Search_Events, Register_For_Event_View, Get_My_Events, Unregister_For_Event_View, Get_My_Events_View, Update_Event_View, Get_Attendees_View
 
 from rest_framework_simplejwt.views import (
     TokenObtainPairView,
@@ -24,7 +24,10 @@ urlpatterns = [
     # get
     path("all/", Get_All_Events.as_view(),name="all_events"),
     
-    #get
+    # get
+    path("get/<int:event_id>/attendees/", Get_Attendees_View.as_view(), name = "get_attendees"),
+    
+    # get
     path("search/", Get_Search_Events.as_view(), name="search_events"),
     
     # post 
@@ -33,13 +36,13 @@ urlpatterns = [
     # get
     path("my-tickets/", Get_My_Events.as_view(), name="my_tickets"),
     
-    #post 
+    # post 
     path("unregister/<int:event_id>/", Unregister_For_Event_View.as_view(), name="unregister"),
     
     # get
     path("my/", Get_My_Events_View.as_view(),name="my_events"),
 
     # patch
-    path("update/<int:pk>/", Update_Event_View.as_view(),name="update_event")
+    path("update/<int:pk>/", Update_Event_View.as_view(),name="update_event"),
     
 ]

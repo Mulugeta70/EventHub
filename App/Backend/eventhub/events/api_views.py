@@ -57,6 +57,37 @@ class Get_Search_Events(APIView):
         serializer = EventSerializer(events, many=True)
         return Response(serializer.data, status=status.HTTP_200_OK)
     
+class Get_Attendees_View(APIView):
+    permission_classes = [IsAuthenticated, IsOrganizer]
+
+    def get(self, request, event_id: int):
+        event = get_object_or_404(Event, event_id=event_id)
+
+        if event.organizer != request.user:
+            return Response({"detail": "Not allowed."}, status=status.HTTP_403_FORBIDDEN)
+
+        tickets = Ticket.objects.filter(event=event).select_related("user")
+
+        attendees = [
+            {
+                "ticket_id": ticket.ticket_id,
+                "user_id": ticket.user.user_id,
+                "first_name": ticket.user.first_name,
+                "last_name": ticket.user.last_name,
+                "email": ticket.user.email,
+                "created_at": ticket.created_at,
+            }
+            for ticket in tickets
+        ]
+
+        return Response(
+            {
+                "event_id": event.event_id,
+                "attendees": attendees,
+            },
+            status=status.HTTP_200_OK,
+        )
+    
 class Register_For_Event_View(APIView):
     permission_classes = [IsAuthenticated]
 
