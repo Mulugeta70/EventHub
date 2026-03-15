@@ -1,5 +1,17 @@
 from django.urls import path
-from .api_views import Create_Event_View, Delete_Event_View, Get_All_Events, Get_Search_Events, Register_For_Event_View, Get_My_Tickets, Unregister_For_Event_View, Get_My_Events_View, Update_Event_View, Get_Attendees_View
+from .api_views import (
+    Create_Event_View, 
+    Delete_Event_View, 
+    Get_All_Events, 
+    Get_Search_Events, 
+    Register_For_Event_View, 
+    Get_My_Tickets, 
+    Unregister_For_Event_View, 
+    Get_My_Events_View, 
+    Update_Event_View, 
+    Get_Attendees_View, 
+    Get_Event_Remaining_Capacity
+)
 
 from rest_framework_simplejwt.views import (
     TokenObtainPairView,
@@ -26,6 +38,9 @@ urlpatterns = [
     
     # get
     path("get/<int:event_id>/attendees/", Get_Attendees_View.as_view(), name = "get_attendees"),
+    
+    # get
+    path("events/<int:event_id>/remaining-capacity/", Get_Event_Remaining_Capacity.as_view(), name="event_remaining_capacity"),    
     
     # get
     path("search/", Get_Search_Events.as_view(), name="search_events"),

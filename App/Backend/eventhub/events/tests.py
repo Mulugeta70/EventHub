@@ -16,6 +16,7 @@ from events.api_views import (
     Get_My_Tickets,
     Get_My_Events_View,
     Update_Event_View,
+    Get_Event_Remaining_Capacity
 )
 
 
@@ -290,7 +291,44 @@ class UnregisterForEventTests(BaseEventTestCase):
 
         self.assertEqual(response.status_code, status.HTTP_404_NOT_FOUND)
         self.assertEqual(response.data["detail"], "Not registered.")
+        
+        
+class GetRemainingCapacityTests(BaseEventTestCase):
+    def test_remaining_capacity_no_registrations(self):
+        request = self.factory.get(f"/events/{self.event.event_id}/remaining-capacity/")
+        force_authenticate(request, user=self.attendee_user)
 
+        response = Get_Event_Remaining_Capacity.as_view()(request, event_id=self.event.event_id)
+
+        self.assertEqual(response.status_code, status.HTTP_200_OK)
+        self.assertEqual(response.data["capacity"], 2)
+        self.assertEqual(response.data["registered"], 0)
+        self.assertEqual(response.data["remaining_capacity"], 2)
+
+    def test_remaining_capacity_after_one_registration(self):
+        Ticket.objects.create(user=self.attendee_user, event=self.event)
+
+        request = self.factory.get(f"/events/{self.event.event_id}/remaining-capacity/")
+        force_authenticate(request, user=self.attendee_user)
+
+        response = Get_Event_Remaining_Capacity.as_view()(request, event_id=self.event.event_id)
+
+        self.assertEqual(response.status_code, status.HTTP_200_OK)
+        self.assertEqual(response.data["registered"], 1)
+        self.assertEqual(response.data["remaining_capacity"], 1)
+
+    def test_remaining_capacity_full_event(self):
+        Ticket.objects.create(user=self.attendee_user, event=self.event)
+        Ticket.objects.create(user=self.other_attendee_user, event=self.event)
+
+        request = self.factory.get(f"/events/{self.event.event_id}/remaining-capacity/")
+        force_authenticate(request, user=self.attendee_user)
+
+        response = Get_Event_Remaining_Capacity.as_view()(request, event_id=self.event.event_id)
+
+        self.assertEqual(response.status_code, status.HTTP_200_OK)
+        self.assertEqual(response.data["registered"], 2)
+        self.assertEqual(response.data["remaining_capacity"], 0)
 """ 
 class GetMyJoinedEventsTests(BaseEventTestCase):
     def setUp(self):

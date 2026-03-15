@@ -154,6 +154,26 @@ class Get_My_Events_View(APIView):
         return Response(serializer.data, status=status.HTTP_200_OK)
 
 
+class Get_Event_Remaining_Capacity(APIView):
+    permission_classes = [IsAuthenticated]
+
+    def get(self, request, event_id: int):
+        event = get_object_or_404(Event, event_id=event_id)
+
+        registered_count = Ticket.objects.filter(event=event).count()
+        remaining_capacity = max(event.capacity - registered_count, 0)
+
+        return Response(
+            {
+                "event_id": event.event_id,
+                "title": event.title,
+                "capacity": event.capacity,
+                "registered": registered_count,
+                "remaining_capacity": remaining_capacity,
+            },
+            status=status.HTTP_200_OK,
+        )
+
 class Update_Event_View(generics.RetrieveUpdateAPIView):
     permission_classes = [IsAuthenticated]
 
