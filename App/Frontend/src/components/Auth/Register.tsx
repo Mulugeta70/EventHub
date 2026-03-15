@@ -1,11 +1,48 @@
+
+
+
+
+
 import { useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { useAuth } from "../../context/useAuth";
 import "./Auth.css";
 
+/* -------------------------
+   VALIDATION HELPERS
+--------------------------*/
+
 function isValidEmail(email: string) {
-  return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email.trim());
+  return /^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[A-Za-z]{2,}$/.test(email.trim());
 }
+
+function isValidName(name: string) {
+  return /^[A-Za-z]{2,50}$/.test(name.trim());
+}
+
+function passwordChecks(password: string) {
+  return {
+    length: password.length >= 8,
+    upper: /[A-Z]/.test(password),
+    lower: /[a-z]/.test(password),
+    number: /[0-9]/.test(password),
+    special: /[!@#$%^&*(),.?":{}|<>]/.test(password)
+  };
+}
+
+function isValidWebsite(url: string) {
+  if (!url.trim()) return true;
+  try {
+    new URL(url);
+    return true;
+  } catch {
+    return false;
+  }
+}
+
+/* -------------------------
+   COMPONENT
+--------------------------*/
 
 export default function Register() {
 
@@ -15,7 +52,10 @@ export default function Register() {
   const [firstName, setFirstName] = useState("");
   const [lastName, setLastName] = useState("");
   const [email, setEmail] = useState("");
+
   const [password, setPassword] = useState("");
+  const [confirmPassword, setConfirmPassword] = useState("");
+
   const [userType, setUserType] = useState<"attendee" | "organizer">("attendee");
 
   const [company, setCompany] = useState("");
@@ -24,16 +64,19 @@ export default function Register() {
   const [formError, setFormError] = useState<string | null>(null);
   const [loading, setLoading] = useState(false);
 
+  const [showPasswordRules, setShowPasswordRules] = useState(false);
+
+  /* PASSWORD RULES */
+
+  const pass = passwordChecks(password);
+
+  const passwordsMatch =
+    password.length > 0 && password === confirmPassword;
+
   async function onSubmit(e: React.FormEvent) {
 
     e.preventDefault();
     setFormError(null);
-
-    if (!firstName.trim()) return setFormError("First name is required.");
-    if (!lastName.trim()) return setFormError("Last name is required.");
-    if (!email.trim()) return setFormError("Email is required.");
-    if (!isValidEmail(email)) return setFormError("Enter a valid email.");
-    if (password.length < 4) return setFormError("Password must be at least 4 characters.");
 
     try {
 
@@ -66,6 +109,8 @@ export default function Register() {
     }
   }
 
+  const passwordStrength = Object.values(pass).filter(Boolean).length;
+
   return (
     <div className="page-wrap">
       <div className="container">
@@ -83,6 +128,8 @@ export default function Register() {
 
             <form onSubmit={onSubmit}>
 
+              {/* FIRST NAME */}
+
               <label className="label">First Name</label>
               <input
                 className="input"
@@ -90,33 +137,110 @@ export default function Register() {
                 onChange={(e) => setFirstName(e.target.value)}
               />
 
+              {firstName && !isValidName(firstName) && (
+                <div className="error">
+                  Only letters allowed (2–50 characters)
+                </div>
+              )}
+
+              {/* LAST NAME */}
+
               <label className="label" style={{ marginTop: 12 }}>
                 Last Name
               </label>
+
               <input
                 className="input"
                 value={lastName}
                 onChange={(e) => setLastName(e.target.value)}
               />
 
+              {lastName && !isValidName(lastName) && (
+                <div className="error">
+                  Only letters allowed (2–50 characters)
+                </div>
+              )}
+
+              {/* EMAIL */}
+
               <label className="label" style={{ marginTop: 12 }}>
                 Email
               </label>
+
               <input
                 className="input"
                 value={email}
                 onChange={(e) => setEmail(e.target.value)}
               />
 
+              {email && !isValidEmail(email) && (
+                <div className="error">
+                  Enter a valid email address
+                </div>
+              )}
+
+              {/* PASSWORD */}
+
               <label className="label" style={{ marginTop: 12 }}>
                 Password
               </label>
+
               <input
                 type="password"
                 className="input"
                 value={password}
+                onFocus={() => setShowPasswordRules(true)}
+                onBlur={() => setShowPasswordRules(false)}
                 onChange={(e) => setPassword(e.target.value)}
               />
+
+              {/* SHOW RULES ONLY WHILE TYPING */}
+
+              {showPasswordRules && (
+                <>
+                  <div className="password-strength">
+                    <div
+                      className="password-bar"
+                      style={{ width: `${passwordStrength * 20}%` }}
+                    />
+                  </div>
+
+                  <ul className="password-rules">
+                    <li className={pass.length ? "valid" : ""}>8+ characters</li>
+                    <li className={pass.upper ? "valid" : ""}>Uppercase letter</li>
+                    <li className={pass.lower ? "valid" : ""}>Lowercase letter</li>
+                    <li className={pass.number ? "valid" : ""}>Number</li>
+                    <li className={pass.special ? "valid" : ""}>Special character</li>
+                  </ul>
+                </>
+              )}
+
+              {/* CONFIRM PASSWORD */}
+
+              <label className="label" style={{ marginTop: 12 }}>
+                Confirm Password
+              </label>
+
+              <input
+                type="password"
+                className="input"
+                value={confirmPassword}
+                onChange={(e) => setConfirmPassword(e.target.value)}
+              />
+
+              {confirmPassword && !passwordsMatch && (
+                <div className="error">
+                  Passwords do not match
+                </div>
+              )}
+
+              {confirmPassword && passwordsMatch && (
+                <div className="success">
+                  Passwords match ✓
+                </div>
+              )}
+
+              {/* ACCOUNT TYPE */}
 
               <label className="label" style={{ marginTop: 12 }}>
                 Account Type
@@ -133,11 +257,14 @@ export default function Register() {
                 <option value="organizer">Organizer</option>
               </select>
 
+              {/* ORGANIZER FIELDS */}
+
               {userType === "organizer" && (
                 <>
                   <label className="label" style={{ marginTop: 12 }}>
                     Company
                   </label>
+
                   <input
                     className="input"
                     value={company}
@@ -147,15 +274,24 @@ export default function Register() {
                   <label className="label" style={{ marginTop: 12 }}>
                     Website
                   </label>
+
                   <input
                     className="input"
                     value={website}
                     onChange={(e) => setWebsite(e.target.value)}
                   />
+
+                  {website && !isValidWebsite(website) && (
+                    <div className="error">
+                      Enter a valid website URL
+                    </div>
+                  )}
                 </>
               )}
 
               {formError && <div className="error">{formError}</div>}
+
+              {/* SUBMIT */}
 
               <button
                 className="btn btn-primary"
