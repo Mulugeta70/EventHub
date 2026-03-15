@@ -50,7 +50,8 @@ class Ticket(models.Model):
 
     class Meta:
         constraints = [
-            UniqueConstraint(fields=['user_id', 'event_id'], name='unique_ticket')
+            #The fields are user and event because this is Django naming convention
+            UniqueConstraint(fields=['user', 'event'], name='unique_ticket')
         ]
 
     # Ticket table in DB schema

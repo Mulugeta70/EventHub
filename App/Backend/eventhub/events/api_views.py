@@ -71,7 +71,7 @@ class Get_Attendees_View(APIView):
         attendees = [
             {
                 "ticket_id": ticket.ticket_id,
-                "user_id": ticket.user.user_id,
+                "user_id": ticket.user.pk,
                 "first_name": ticket.user.first_name,
                 "last_name": ticket.user.last_name,
                 "email": ticket.user.email,
