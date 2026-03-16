@@ -10,7 +10,8 @@ from .api_views import (
     Get_My_Events_View, 
     Update_Event_View, 
     Get_Attendees_View, 
-    Get_Event_Remaining_Capacity
+    Get_Event_Remaining_Capacity,
+    GetTravelDirectionsView
 )
 
 from rest_framework_simplejwt.views import (
@@ -60,4 +61,6 @@ urlpatterns = [
     # patch
     path("update/<int:pk>/", Update_Event_View.as_view(),name="update_event"),
     
+    #post
+    path("get-directions/<int:event_id>/",GetTravelDirectionsView.as_view(),name="google_directions")
 ]

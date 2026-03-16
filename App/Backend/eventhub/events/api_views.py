@@ -1,3 +1,4 @@
+from django.db import models
 from django.shortcuts import render
 
 from rest_framework.views import APIView
@@ -193,3 +194,40 @@ class Update_Event_View(generics.RetrieveUpdateAPIView):
             return Response(serializer.data)
         return Response(serializer.errors, status=status.HTTP_400_BAD_REQUEST)
 '''
+
+
+from django.http import JsonResponse
+from django.views import View
+from urllib.parse import quote_plus
+
+def build_google_directions_url(address: str, mode: str) -> str: 
+    destination = quote_plus(address)
+    return (
+        "https://www.google.com/maps/dir/?api=1"
+        f"&destination={destination}&travelmode={mode}"
+    )
+
+class TravelMode(models.TextChoices):
+    DRIVING = "driving", "Driving"
+    WALKING = "walking", "Walking"
+    BICYCLING = "bicycling", "Bicycling"
+    TRANSIT = "transit", "Transit"
+
+class GetTravelDirectionsView(APIView):
+    def get(self, request, event_id):
+        event = Event.objects.get(pk=event_id)
+
+        mode = request.GET.get("mode", TravelMode.DRIVING)
+
+        valid_modes = {choice[0] for choice in TravelMode.choices}
+        if mode not in valid_modes:
+            return JsonResponse({"error": "Invalid travel mode"}, status=400)
+
+        url = build_google_directions_url(event.location, mode)
+
+        return JsonResponse({
+            "event_id": event.event_id,
+            "mode": mode,
+            "label": TravelMode(mode).label,
+            "url": url,
+        })
