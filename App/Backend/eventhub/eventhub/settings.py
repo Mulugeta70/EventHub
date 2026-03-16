@@ -124,15 +124,7 @@ AUTH_PASSWORD_VALIDATORS = [
 REST_FRAMEWORK = {
     "DEFAULT_AUTHENTICATION_CLASSES": (
         "rest_framework_simplejwt.authentication.JWTAuthentication",
-        # Commented line used for testing via Explorable API
-        # "rest_framework.authentication.SessionAuthentication",
-
     ),
-
-    'DEFAULT_PERMISSION_CLASSES': (
-        # Not sure if needed, used for testing
-        # 'rest_framework.permissions.IsAdminUser'
-   ),
 }
 
 SIMPLE_JWT = {

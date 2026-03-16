@@ -140,9 +140,6 @@ class Get_My_Events_View(APIView):
     # SELECT *
     # FROM event JOIN ticket ON event.event_id = ticket.event_id
     # WHERE user_id = this_user_id;
-
-    # Could maybe do NATURAL JOIN instead
-    # Want all data about each event, but also need to know which events are being attended by this user
     
     def get(self, request):
         events = (
@@ -175,26 +172,52 @@ class Get_Event_Remaining_Capacity(APIView):
             status=status.HTTP_200_OK,
         )
 
-class Update_Event_View(generics.RetrieveUpdateAPIView):
-    permission_classes = [IsAuthenticated]
+class Update_Event_View(APIView):
+    permission_classes = [IsAuthenticated, IsOrganizer]
 
-    queryset = Event.objects.all()
-    serializer_class = EventSerializer
+    def get_object(self, pk):
+        return get_object_or_404(Event, pk=pk)
 
-'''
-    def get_queryset(self):
-        # pk = Primary Key (event_id)
-        event_id = self.kwargs.get('event_id')
-        event = self.get_object(event_id)
+    def get(self, request, *args, **kwargs):
+        pk = self.kwargs.get('pk')
+        # event = self.get_object(pk)
+        event = get_object_or_404(Event, pk=pk)
+        
+        if event.organizer != request.user:
+            return Response({"detail": "Not allowed."}, status=status.HTTP_403_FORBIDDEN)
+        
         serializer = EventSerializer(event, data=request.data, partial=True)
-
         if serializer.is_valid():
-            # .save() calls internal update function, so it shouldn't need overriding
-            serializer.save()
-            return Response(serializer.data)
-        return Response(serializer.errors, status=status.HTTP_400_BAD_REQUEST)
-'''
+            return Response(serializer.data, status=status.HTTP_200_OK)
+        else:    
+            return Response(serializer.errors, status=status.HTTP_404_NOT_FOUND)
 
+    def put(self, request, pk, *args, **kwargs):
+        pk = self.kwargs.get('pk')
+        event = self.get_object(pk)
+        
+        if event.organizer != request.user:
+            return Response({"detail": "Not allowed."}, status=status.HTTP_403_FORBIDDEN)
+        
+        serializer = EventSerializer(event, data=request.data)
+        if serializer.is_valid():
+            serializer.save() # This is what performs the actual update, it's a built in function
+            return Response(serializer.data, status=status.HTTP_200_OK)
+        return Response(serializer.errors, status=status.HTTP_400_BAD_REQUEST)
+
+    def patch(self, request, pk, *args, **kwargs):
+        pk = self.kwargs.get('pk')
+        event = self.get_object(pk)
+        
+        if event.organizer != request.user:
+            return Response({"detail": "Not allowed."}, status=status.HTTP_403_FORBIDDEN)
+        
+        # Need partial to be True, that allows partial updates which most updates will be
+        serializer = EventSerializer(event, data=request.data, partial=True)
+        if serializer.is_valid():
+            serializer.save()
+            return Response(serializer.data, status=status.HTTP_200_OK)
+        return Response(serializer.errors, status=status.HTTP_400_BAD_REQUEST)
 
 from django.http import JsonResponse
 from django.views import View
