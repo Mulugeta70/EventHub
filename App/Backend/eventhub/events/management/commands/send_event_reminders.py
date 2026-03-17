@@ -5,7 +5,7 @@ from datetime import timedelta
 from events.models import Event, Ticket
 from notifications.services import send_event_reminder
 
-REMINDER_TIME = timedelta(hours=48) # Send reminder 15 minutes before the event starts)
+REMINDER_TIME = timedelta(minutes=15) # Send reminder 15 minutes before the event starts
 
 class Command(BaseCommand):
     help = "Send reminder emails for upcoming events"
@@ -23,10 +23,10 @@ class Command(BaseCommand):
         )
         
         for ticket in tickets:
-            send_event_reminder(ticket.user, ticket.event)
+            send_event_reminder(ticket)
             
-            ticket.event.reminder_sent = True
-            ticket.event.save()
+            ticket.reminder_sent = True
+            ticket.save()
                 
-            self.stdout.write(self.style.SUCCESS(f"Sent reminders for event: {event.title}"))
+            self.stdout.write(self.style.SUCCESS(f"Sent reminders for event: {ticket.event.title}"))
         

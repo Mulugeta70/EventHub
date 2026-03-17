@@ -49,8 +49,8 @@ def send_booking_confirmation(ticket):
     context = {
         "first_name": f"{user.first_name} {user.last_name}",
         "event_title": event.title,
-        "event_datetime": ticket.event.datetime,
-        "event_location": ticket.event.location.title
+        "event_datetime": event.datetime,
+        "event_location": event.location.title
     }
 
     # render template
