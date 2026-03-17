@@ -52,7 +52,8 @@ INSTALLED_APPS = [
     'corsheaders',
     'rest_framework',
     'accounts',
-    'events'
+    'events',
+    'notifications'
 ]
 
 MIDDLEWARE = [
@@ -177,3 +178,10 @@ STATIC_URL = 'static/'
 
 
 DEFAULT_AUTO_FIELD = 'django.db.models.BigAutoField'
+
+# Resend email configuration
+RESEND_API_KEY = os.getenv("RESEND_API_KEY")
+EMAIL_FROM = os.getenv("EMAIL_FROM", "EventHub <onboarding@resend.dev>")
+#RESEND_WEBHOOK_SECRET = os.environ.get("RESEND_WEBHOOK_SECRET", "")
+#RESEND_AUDIENCE_ID = os.environ.get("RESEND_AUDIENCE_ID", "")
+#CONFIRM_REDIRECT_URL = os.environ.get("CONFIRM_REDIRECT_URL", "https://example.com/confirmed")

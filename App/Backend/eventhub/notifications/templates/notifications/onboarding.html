@@ -1,0 +1,29 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="utf-8">
+    <title>Welcome to EventHub</title>
+</head>
+<body style="font-family: Arial, sans-serif; line-height: 1.6;">
+    <h2>Welcome to EventHub, {{ first_name }}!</h2>
+
+    <p>
+        We’re glad to have you on board.
+    </p>
+
+    <p>
+        Your account has been successfully created, and you can now start exploring events on EventHub.
+    </p>
+
+    {% if login_url %}
+    <p>
+        <a href="{{ login_url }}">Log in to your account</a>
+    </p>
+    {% endif %}
+
+    <p>
+        Thanks,<br>
+        The EventHub Team
+    </p>
+</body>
+</html>
