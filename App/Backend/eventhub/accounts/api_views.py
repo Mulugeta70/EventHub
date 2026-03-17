@@ -21,7 +21,7 @@ class RegisterView(APIView):
         user = serializer.save()
 
         # send onboarding email
-        send_onboarding_email(UserSerializer(user).data) # TODO: add app name, maybe link
+        send_onboarding_email(user) # TODO: add app name, maybe link
         
         # Decide what to return. Often you return the created user (minus password)
         return Response((UserSerializer(user).data), status=status.HTTP_201_CREATED)

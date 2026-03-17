@@ -8,14 +8,14 @@ def send_onboarding_email(user):
     Sends welcome email after a user signs up.
     """ 
     # receipient
-    to_email = user["email"]
+    to_email = user.email
     
     # subject
     subject = "Welcome to EventHub!"
     
     # template context
     context = {
-        "first_name": user["first_name"],
+        "first_name": user.first_name,
         "login_url": None, # TODO: add maybe
     }
 
@@ -37,17 +37,20 @@ def send_booking_confirmation(ticket):
     Sends booking confirmation email after a user books an event.
     """ 
     # receipient
-    to_email = ticket.user["email"]
+    user = ticket.user
+    event = ticket.event
+
+    to_email = user.email
     
     # subject
-    subject = "Booking Confirmed for " + event["title"]
+    subject = "Booking Confirmed for " + event.title
         
     # template context
     context = {
-        "first_name": ticket.user["first_name"],
-        "event_title": ticket.event["title"],
-        "event_datetime": ticket.event["datetime"],
-        "event_location": ticket.event["location"]
+        "first_name": f"{user.first_name} {user.last_name}",
+        "event_title": event.title,
+        "event_datetime": ticket.event.datetime,
+        "event_location": ticket.event.location.title
     }
 
     # render template
@@ -68,17 +71,20 @@ def send_event_reminder(ticket):
     Sends event reminder email to the user.
     """ 
     # receipient
-    to_email = ticket.user["email"]
+    user = ticket.user
+    event = ticket.event
+    
+    to_email = user.email
     
     # subject
-    subject = f"Event Reminder" + event["title"] + "is starting soon!"
-        
+    subject = f"Event Reminder: {event.title} is starting soon!"
+    
     # template context
     context = {
-        "first_name": ticket.user["first_name"],
-        "event_title": ticket.event["title"],
-        "event_datetime": ticket.event["datetime"],
-        "event_location": ticket.event["location"],
+        "first_name": f"{user.first_name} {user.last_name}",
+        "event_title": event.title,
+        "event_datetime": event.datetime,
+        "event_location": event.location.title,
         "reminder_timing": f"{REMINDER_TIME} minutes"
     }
 

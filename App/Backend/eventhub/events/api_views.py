@@ -53,7 +53,7 @@ class Get_Search_Events(APIView):
     
     def get(self, request):
         query = request.query_params.get("q", "")
-        filters = Q(title__icontains=query) | Q(description__icontains=query) | Q(location__icontains=query)
+        filtesr = Q(title__icontains=query) | Q(description__icontains=query) | Q(location__title__icontains=query)  
         events = Event.objects.filter(filters).order_by("-created_at")
         serializer = EventSerializer(events, many=True)
         return Response(serializer.data, status=status.HTTP_200_OK)
