@@ -6,7 +6,7 @@ from rest_framework.response import Response
 from rest_framework.permissions import IsAuthenticated
 from rest_framework import status, generics
 
-from .models import Event, Ticket
+from .models import Event, Ticket, Location
 from .permissions import IsOrganizer
 from .serializers import EventSerializer, TicketSerializer
 from django.shortcuts import get_object_or_404
@@ -219,12 +219,20 @@ class Update_Event_View(APIView):
             return Response(serializer.data, status=status.HTTP_200_OK)
         return Response(serializer.errors, status=status.HTTP_400_BAD_REQUEST)
 
-from django.http import JsonResponse
-from django.views import View
 from urllib.parse import quote_plus
 
-def build_google_directions_url(address: str, mode: str) -> str: 
+def build_google_directions_url(location: Location, mode: str) -> str: 
+    parts = [
+        location.address,
+        location.city,
+        location.state,
+        location.country,
+    ]
+
+    address = ", ".join(p for p in parts if p)
+
     destination = quote_plus(address)
+
     return (
         "https://www.google.com/maps/dir/?api=1"
         f"&destination={destination}&travelmode={mode}"
@@ -241,16 +249,23 @@ class GetTravelDirectionsView(APIView):
         event = Event.objects.get(pk=event_id)
 
         mode = request.GET.get("mode", TravelMode.DRIVING)
+        
+        if mode not in TravelMode.values:
+            return Response({"error": "Invalid travel mode"}, status=400)
 
-        valid_modes = {choice[0] for choice in TravelMode.choices}
-        if mode not in valid_modes:
-            return JsonResponse({"error": "Invalid travel mode"}, status=400)
-
+        if(event.location is None):
+            return Response({
+                "event_id": event.event_id,
+                "location": "Online only"
+                }, status=status.HTTP_200_OK
+            )
+        
         url = build_google_directions_url(event.location, mode)
 
-        return JsonResponse({
+        return Response({
             "event_id": event.event_id,
             "mode": mode,
             "label": TravelMode(mode).label,
             "url": url,
-        })
+        }, status=status.HTTP_200_OK
+        )
