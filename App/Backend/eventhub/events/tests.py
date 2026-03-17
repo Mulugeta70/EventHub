@@ -329,24 +329,10 @@ class GetRemainingCapacityTests(BaseEventTestCase):
         self.assertEqual(response.status_code, status.HTTP_200_OK)
         self.assertEqual(response.data["registered"], 2)
         self.assertEqual(response.data["remaining_capacity"], 0)
-""" 
-class GetMyJoinedEventsTests(BaseEventTestCase):
-    def setUp(self):
-        super().setUp()
-        Ticket.objects.create(user=self.attendee_user, event=self.event)
+            
+        
+        
 
-    def test_user_can_get_joined_events(self):
-        request = self.factory.get("/events/my-events/")
-        force_authenticate(request, user=self.attendee_user)
-
-        response = Get_My_Events_View.as_view()(request)
-
-        self.assertEqual(response.status_code, status.HTTP_200_OK)
-        self.assertEqual(len(response.data), 1)
-        self.assertEqual(response.data[0]["title"], "Test Event")
-"""
-
-"""
 class UpdateEventTests(BaseEventTestCase):
     def test_organizer_can_patch_event_if_view_is_configured_for_event_id(self):
 #        This test assumes:
@@ -366,4 +352,20 @@ class UpdateEventTests(BaseEventTestCase):
 
         self.event.refresh_from_db()
         self.assertEqual(self.event.title, "Updated Event Title")
+
+""" 
+class GetMyJoinedEventsTests(BaseEventTestCase):
+    def setUp(self):
+        super().setUp()
+        Ticket.objects.create(user=self.attendee_user, event=self.event)
+
+    def test_user_can_get_joined_events(self):
+        request = self.factory.get("/events/my-events/")
+        force_authenticate(request, user=self.attendee_user)
+
+        response = Get_My_Events_View.as_view()(request)
+
+        self.assertEqual(response.status_code, status.HTTP_200_OK)
+        self.assertEqual(len(response.data), 1)
+        self.assertEqual(response.data[0]["title"], "Test Event")
 """

@@ -25,7 +25,7 @@ load_dotenv(BASE_DIR / ".env")
 # See https://docs.djangoproject.com/en/6.0/howto/deployment/checklist/
 
 # SECURITY WARNING: keep the secret key used in production secret!
-SECRET_KEY = 'django-insecure-=w^b#j01_z1i^_9&kgwex4lu$^pb4ob_yj6_b&us=l9+)f!@tn'
+SECRET_KEY = os.getenv("DJANGO_SECRET_KEY")
 
 # SECURITY WARNING: don't run with debug turned on in production!
 DEBUG = True
@@ -125,15 +125,7 @@ AUTH_PASSWORD_VALIDATORS = [
 REST_FRAMEWORK = {
     "DEFAULT_AUTHENTICATION_CLASSES": (
         "rest_framework_simplejwt.authentication.JWTAuthentication",
-        # Commented line used for testing via Explorable API
-        # "rest_framework.authentication.SessionAuthentication",
-
     ),
-
-    'DEFAULT_PERMISSION_CLASSES': (
-        # Not sure if needed, used for testing
-        # 'rest_framework.permissions.IsAdminUser'
-   ),
 }
 
 SIMPLE_JWT = {
