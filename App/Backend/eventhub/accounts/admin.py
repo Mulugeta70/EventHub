@@ -94,10 +94,10 @@ class MyModelAdmin(admin.ModelAdmin):
 
 	# List view configuration
 	ordering = ("event_id",)
-	list_display = ("event_id", "title", "datetime", "location_fk", "capacity", "created_at", "organizer")
+	list_display = ("event_id", "title", "datetime", "location", "capacity", "created_at", "organizer")
 
 @admin.register(Ticket)
-class MyModelAdmin(admin.ModelAdmin):
+class TicketAdmin(admin.ModelAdmin):
 	'''Admin interface for Event model.
 		
 	Displays all Event details with linked Organizer id.

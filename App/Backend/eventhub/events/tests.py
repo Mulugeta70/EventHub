@@ -329,6 +329,9 @@ class GetRemainingCapacityTests(BaseEventTestCase):
         self.assertEqual(response.status_code, status.HTTP_200_OK)
         self.assertEqual(response.data["registered"], 2)
         self.assertEqual(response.data["remaining_capacity"], 0)
+            
+        
+        
 
 class UpdateEventTests(BaseEventTestCase):
     def test_organizer_can_patch_event_if_view_is_configured_for_event_id(self):

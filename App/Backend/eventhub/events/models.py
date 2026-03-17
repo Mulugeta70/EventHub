@@ -22,7 +22,7 @@ class Event(models.Model):
     capacity = models.IntegerField()
     
     # new field added temporarily
-    location_fk = models.ForeignKey(
+    location = models.ForeignKey(
         Location,
         null=True,
         blank=True,
