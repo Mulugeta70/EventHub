@@ -7,12 +7,10 @@ Date: 2/26 - 3/5
 1️. What tasks did we work on / complete?
 *   APIs for Create Event, Delete Event, Register for Event, JWT 
 2️. What are we planning to work on next?
-    Get All events, Search Events, Update Event
+*   Get All events, Search Events, Update Event
 
-* 
 3️. What tasks are blocked?
-    Front and Backend connection
-* 
+*   Front and Backend connection
 
 ## Week 2
 Date: 3/6 - 3/12
