@@ -1,0 +1,32 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="utf-8">
+    <title>Booking Confirmation</title>
+</head>
+<body style="font-family: Arial, sans-serif; line-height: 1.6;">
+    <h2>Booking Confirmed</h2>
+
+    <p>Hello {{ first_name }},</p>
+
+    <p>
+        Your registration for <strong>{{ event_title }}</strong> has been confirmed.
+    </p>
+
+    <p>
+        <strong>Event:</strong> {{ event_title }}<br>
+        <strong>Date and Time:</strong> {{ event_datetime }}<br>
+        <strong>Location:</strong> {{ event_location }}<br>
+        <!-- <strong>Ticket ID:</strong> {{ ticket_id }} -->
+    </p>
+
+    <p>
+        Please keep this email for your records.
+    </p>
+
+    <p>
+        Thanks,<br>
+        The EventHub Team
+    </p>
+</body>
+</html>

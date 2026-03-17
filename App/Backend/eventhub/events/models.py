@@ -66,6 +66,9 @@ class Ticket(models.Model):
     event = models.ForeignKey(
         Event, on_delete=models.CASCADE, null=False, blank=False
     )
+    
+    # Flag to track if reminder email has been sent for this ticket
+    reminder_sent = models.BooleanField(default=False)
 
     created_at = models.DateTimeField(auto_now_add=True)
 
