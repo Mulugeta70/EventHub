@@ -5,7 +5,7 @@ class Location(models.Model):
     address = models.CharField(max_length=255)
     city = models.CharField(max_length=100, blank=True)
     state = models.CharField(max_length=100, blank=True)
-    country = models.CharField(max_length=100, blank=True)
+    zipcode = models.CharField(max_length=100, blank=True)
 
     title = models.CharField(max_length=100, blank=True)
 
