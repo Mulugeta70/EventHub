@@ -9,12 +9,11 @@ from rest_framework import status, generics
 from .models import Event, Ticket, Location
 from .permissions import IsOrganizer
 from .serializers import EventSerializer, TicketSerializer
+from notifications.services import send_booking_confirmation
 from django.shortcuts import get_object_or_404
 
 from django.db import IntegrityError, transaction
 from django.db.models import Q
-
-
 
 
 # Create your views here.
@@ -26,6 +25,7 @@ class Create_Event_View(APIView):
         serializer = EventSerializer(data=request.data, context={"request": request})
         serializer.is_valid(raise_exception=True)
         event = serializer.save()
+        
         return Response(EventSerializer(event).data, status=status.HTTP_201_CREATED)
     
 class Delete_Event_View(APIView):
@@ -53,7 +53,7 @@ class Get_Search_Events(APIView):
     
     def get(self, request):
         query = request.query_params.get("q", "")
-        filters = Q(title__icontains=query) | Q(description__icontains=query) | Q(location__icontains=query)
+        filters = Q(title__icontains=query) | Q(description__icontains=query) | Q(location__title__icontains=query)  
         events = Event.objects.filter(filters).order_by("-created_at")
         serializer = EventSerializer(events, many=True)
         return Response(serializer.data, status=status.HTTP_200_OK)
@@ -102,6 +102,7 @@ class Register_For_Event_View(APIView):
 
         try:
             ticket = Ticket.objects.create(user=request.user, event=event)
+            send_booking_confirmation(ticket)
         except IntegrityError:
             return Response({"detail": "Already registered."}, status=status.HTTP_409_CONFLICT)
 
@@ -191,19 +192,6 @@ class Update_Event_View(APIView):
             return Response(serializer.data, status=status.HTTP_200_OK)
         else:    
             return Response(serializer.errors, status=status.HTTP_404_NOT_FOUND)
-
-    def put(self, request, pk, *args, **kwargs):
-        pk = self.kwargs.get('pk')
-        event = self.get_object(pk)
-        
-        if event.organizer != request.user:
-            return Response({"detail": "Not allowed."}, status=status.HTTP_403_FORBIDDEN)
-        
-        serializer = EventSerializer(event, data=request.data)
-        if serializer.is_valid():
-            serializer.save() # This is what performs the actual update, it's a built in function
-            return Response(serializer.data, status=status.HTTP_200_OK)
-        return Response(serializer.errors, status=status.HTTP_400_BAD_REQUEST)
 
     def patch(self, request, pk, *args, **kwargs):
         pk = self.kwargs.get('pk')

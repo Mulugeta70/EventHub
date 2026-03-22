@@ -1,4 +1,4 @@
-import { useMemo, useState } from "react";
+import { useMemo, useState, useEffect } from "react";
 import { useAuth } from "../../context/useAuth";
 import { request } from "../../api/api";
 import "./CreateEvent.css";
@@ -19,6 +19,12 @@ export default function CreateEvent() {
     [currentUser]
   );
 
+  useEffect(() => {
+    const now = new Date();
+    now.setMinutes(now.getMinutes() + 20);
+    setDatetime(now.toISOString().slice(0, 16));
+  }, []);
+
   async function handleSubmit(e: React.FormEvent) {
 
     e.preventDefault();
@@ -35,6 +41,21 @@ export default function CreateEvent() {
       return;
     }
 
+    const now = new Date();
+    const selected = new Date(datetime);
+
+    const diffMinutes = (selected.getTime() - now.getTime()) / (1000 * 60);
+
+    if (diffMinutes < 15) {
+      setMsg("Event must be at least 15 minutes in the future.");
+      return;
+    }
+
+    if (diffMinutes > 60 * 24 * 2) {
+      setMsg("Event must be within 2 days.");
+      return;
+    }
+
     try {
 
       const res = await request("/event/create/", {
@@ -42,6 +63,7 @@ export default function CreateEvent() {
         headers: {
           "Content-Type": "application/json"
         },
+        credentials: "include", 
         body: JSON.stringify({
           title: title.trim(),
           description: description.trim(),
@@ -52,6 +74,8 @@ export default function CreateEvent() {
       });
 
       if (!res.ok) {
+        const text = await res.text();
+        console.error("Server error:", text);
         throw new Error("Failed to create event");
       }
 
@@ -59,7 +83,11 @@ export default function CreateEvent() {
 
       setTitle("");
       setDescription("");
-      setDatetime("");
+     
+      const resetTime = new Date();
+      resetTime.setMinutes(resetTime.getMinutes() + 20);
+      setDatetime(resetTime.toISOString().slice(0, 16));
+
       setLocation("");
       setCapacity(25);
 
@@ -211,3 +239,4 @@ export default function CreateEvent() {
     </div>
   );
 }
+
