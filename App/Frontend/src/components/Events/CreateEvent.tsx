@@ -62,8 +62,7 @@ export default function CreateEvent() {
         method: "POST",
         headers: {
           "Content-Type": "application/json"
-        },
-        credentials: "include", 
+        }, 
         body: JSON.stringify({
           title: title.trim(),
           description: description.trim(),
