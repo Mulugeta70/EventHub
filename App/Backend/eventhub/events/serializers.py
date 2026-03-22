@@ -39,7 +39,7 @@ class EventSerializer(serializers.ModelSerializer):
                     state=location_data.get("state", ""),
                     defaults={
                         "address": location_data.get("address", ""),
-                        "country": location_data.get("country", ""),
+                        "zipcode": location_data.get("country", ""),
                     },
                 )
                 instance.location = location
@@ -68,4 +68,4 @@ class TicketSerializer(serializers.ModelSerializer):
 class LocationSerializer(serializers.ModelSerializer):
     class Meta:
         model = Location
-        fields = ["id", "title", "address", "city", "state", "country"]
+        fields = ["id", "title", "address", "city", "state", "zipcode"]
