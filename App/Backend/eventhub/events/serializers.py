@@ -2,7 +2,16 @@ from rest_framework import serializers
 from .models import Event, Ticket, Location
 
 
+class LocationSerializer(serializers.ModelSerializer):
+    class Meta:
+        model = Location
+        fields = ["id", "title", "address", "city", "state", "zipcode"]
+        read_only_fields = ("id",)
+
+
 class EventSerializer(serializers.ModelSerializer):
+    location = LocationSerializer(required=False, allow_null=True)
+
     class Meta:
         model = Event
         fields = (
@@ -22,50 +31,40 @@ class EventSerializer(serializers.ModelSerializer):
             raise serializers.ValidationError("Capacity must be at least 1.")
         return value
 
+    def _get_or_create_location(self, location_data):
+        if location_data is None:
+            return None
+
+        location, _ = Location.objects.get_or_create(
+            title=location_data.get("title", ""),
+            address=location_data.get("address", ""),
+            city=location_data.get("city", ""),
+            state=location_data.get("state", ""),
+            zipcode=location_data.get("zipcode", ""),
+        )
+        return location
+
     def create(self, validated_data):
         request = self.context["request"]
-        return Event.objects.create(organizer=request.user, **validated_data)
-    
+        location_data = validated_data.pop("location", None)
+        location = self._get_or_create_location(location_data)
+
+        return Event.objects.create(
+            organizer=request.user,
+            location=location,
+            **validated_data,
+        )
+
     def update(self, instance, validated_data):
         if "location" in validated_data:
             location_data = validated_data.pop("location")
+            instance.location = self._get_or_create_location(location_data)
 
-            if location_data is None:
-                instance.location = None
-            else:
-                location, _ = Location.objects.get_or_create(
-                    title=location_data.get("title", ""),
-                    city=location_data.get("city", ""),
-                    state=location_data.get("state", ""),
-                    defaults={
-                        "address": location_data.get("address", ""),
-                        "zipcode": location_data.get("country", ""),
-                    },
-                )
-                instance.location = location
+        return super().update(instance, validated_data)
 
-        for attr, value in validated_data.items():
-            setattr(instance, attr, value)
-
-        instance.save()
-        return instance
-    
-    # Overridden update should not be required
-    # No Event update should require custom logic
-    # It can be overriden here if needed
 
 class TicketSerializer(serializers.ModelSerializer):
     class Meta:
         model = Ticket
-        fields = (
-            "user",
-            "event",
-            "ticket_id",
-            "created_at"
-        )
+        fields = ("user", "event", "ticket_id", "created_at")
         read_only_fields = ("ticket_id", "created_at")
-        
-class LocationSerializer(serializers.ModelSerializer):
-    class Meta:
-        model = Location
-        fields = ["id", "title", "address", "city", "state", "zipcode"]
