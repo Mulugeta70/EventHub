@@ -1,6 +1,17 @@
 from django.db import models
 from django.db.models import UniqueConstraint
 
+class Location(models.Model):
+    address = models.CharField(max_length=255)
+    city = models.CharField(max_length=100, blank=True)
+    state = models.CharField(max_length=100, blank=True)
+    zipcode = models.CharField(max_length=100, blank=True)
+
+    title = models.CharField(max_length=100, blank=True)
+
+    def __str__(self):
+        return self.title or self.address
+    
 # General event model
 class Event(models.Model):
     event_id = models.BigAutoField(primary_key=True, editable=False)
@@ -8,8 +19,18 @@ class Event(models.Model):
     title = models.CharField(max_length=100)
     description = models.TextField()
     datetime = models.DateTimeField()
-    location = models.CharField(max_length=100)
     capacity = models.IntegerField()
+    
+    # new field added temporarily
+    location = models.ForeignKey(
+        Location,
+        null=True,
+        blank=True,
+        on_delete=models.SET_NULL,
+        related_name="events",
+    )
+
+
 
     organizer = models.ForeignKey(
         'accounts.User', on_delete=models.CASCADE, null=False, blank=False
@@ -45,12 +66,16 @@ class Ticket(models.Model):
     event = models.ForeignKey(
         Event, on_delete=models.CASCADE, null=False, blank=False
     )
+    
+    # Flag to track if reminder email has been sent for this ticket
+    reminder_sent = models.BooleanField(default=False)
 
     created_at = models.DateTimeField(auto_now_add=True)
 
     class Meta:
         constraints = [
-            UniqueConstraint(fields=['user_id', 'event_id'], name='unique_ticket')
+            #The fields are user and event because this is Django naming convention
+            UniqueConstraint(fields=['user', 'event'], name='unique_ticket')
         ]
 
     # Ticket table in DB schema

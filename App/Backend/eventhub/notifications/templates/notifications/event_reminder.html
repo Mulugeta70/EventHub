@@ -1,0 +1,31 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="utf-8">
+    <title>Event Reminder</title>
+</head>
+<body style="font-family: Arial, sans-serif; line-height: 1.6;">
+    <h2>Reminder: {{ event_title }}</h2>
+
+    <p>Hello {{ first_name }},</p>
+
+    <p>
+        This is a reminder that your event is coming up in {{ reminder_timing }}.
+    </p>
+
+    <p>
+        <strong>Event:</strong> {{ event_title }}<br>
+        <strong>Date and Time:</strong> {{ event_datetime }}<br>
+        <strong>Location:</strong> {{ event_location }}
+    </p>
+
+    <p>
+        We look forward to seeing you there.
+    </p>
+
+    <p>
+        Thanks,<br>
+        The EventHub Team
+    </p>
+</body>
+</html>

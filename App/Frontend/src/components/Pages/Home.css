@@ -7,12 +7,14 @@
   font-size: 52px;
   font-weight: 800;
   margin-bottom: 20px;
+  font-family: "DM Sans", sans-serif;
 }
 
 .hero h1 span {
   background: linear-gradient(90deg, #38bdf8, #a78bfa);
   -webkit-background-clip: text;
   color: transparent;
+  font-family: "DM Sans", sans-serif;
 }
 
 .hero p {
@@ -21,12 +23,14 @@
   max-width: 700px;
   margin: auto;
   margin-bottom: 40px;
+  font-family: "DM Sans", sans-serif;
 }
 
 .hero-buttons {
   display: flex;
   justify-content: center;
   gap: 20px;
+  font-family: "DM Sans", sans-serif;
 }
 
 .stats {
@@ -46,4 +50,5 @@
 
 .stat p {
   color: rgba(255, 255, 255, 0.7);
+  
 }

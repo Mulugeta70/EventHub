@@ -7,6 +7,7 @@ from rest_framework import status
 
 from .serializers import RegisterSerializer, UserSerializer
 from .models import User, Organizer
+from notifications.services import send_onboarding_email
 from django.contrib.auth import authenticate
 
 
@@ -19,6 +20,9 @@ class RegisterView(APIView):
         serializer.is_valid(raise_exception=True)
         user = serializer.save()
 
+        # send onboarding email
+        send_onboarding_email(user) # TODO: add app name, maybe link
+        
         # Decide what to return. Often you return the created user (minus password)
         return Response((UserSerializer(user).data), status=status.HTTP_201_CREATED)
         
