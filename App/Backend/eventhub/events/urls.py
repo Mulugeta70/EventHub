@@ -41,7 +41,7 @@ urlpatterns = [
     path("get/<int:event_id>/attendees/", Get_Attendees_View.as_view(), name = "get_attendees"),
     
     # get
-    path("events/<int:event_id>/remaining-capacity/", Get_Event_Remaining_Capacity.as_view(), name="event_remaining_capacity"),    
+    path("<int:event_id>/remaining-capacity/", Get_Event_Remaining_Capacity.as_view(), name="event_remaining_capacity"),    
     
     # get
     path("search/", Get_Search_Events.as_view(), name="search_events"),
