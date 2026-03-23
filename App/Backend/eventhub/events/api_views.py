@@ -48,6 +48,14 @@ class Get_All_Events(APIView):
         serializer = EventSerializer(events, many=True)
         return Response(serializer.data, status=status.HTTP_200_OK)
     
+class Get_One_Event(APIView):
+    permission_classes = [IsAuthenticated] # allow any logged in user
+
+    def get(self, request, pk_event):
+        event = Event.objects.filter(event_id=pk_event)
+        serializer = EventSerializer(event, many=True)
+        return Response(serializer.data, status=status.HTTP_200_OK)
+    
 class Get_Search_Events(APIView):
     permission_classes = [IsAuthenticated] # allow any logged in user
     
