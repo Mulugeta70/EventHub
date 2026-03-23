@@ -10,7 +10,26 @@ class LocationSerializer(serializers.ModelSerializer):
 
 
 class EventSerializer(serializers.ModelSerializer):
-    location = LocationSerializer(required=False, allow_null=True)
+
+    # ── Write-only: flat fields the frontend sends when creating/updating ──
+    location_name = serializers.CharField(
+        write_only=True, required=False, allow_blank=True, default=""
+    )
+    address = serializers.CharField(
+        write_only=True, required=False, allow_blank=True, default=""
+    )
+    city = serializers.CharField(
+        write_only=True, required=False, allow_blank=True, default=""
+    )
+    state = serializers.CharField(
+        write_only=True, required=False, allow_blank=True, default=""
+    )
+    zipcode = serializers.CharField(
+        write_only=True, required=False, allow_blank=True, default=""
+    )
+
+    # ── Read-only: nested location object returned in responses ──
+    location_detail = LocationSerializer(source="location", read_only=True)
 
     class Meta:
         model = Event
@@ -22,7 +41,7 @@ class EventSerializer(serializers.ModelSerializer):
             "capacity",
             "organizer",
             "created_at",
-            # write-only location fields
+            # write-only flat location fields
             "location_name",
             "address",
             "city",
@@ -33,30 +52,63 @@ class EventSerializer(serializers.ModelSerializer):
         )
         read_only_fields = ("event_id", "organizer", "created_at")
 
+    # ---------- response mapping ----------
+
+    def to_representation(self, instance):
+        """
+        Map model field names to what the frontend expects:
+          event_id  ->  id
+          organizer ->  organizer_id
+        """
+        data = super().to_representation(instance)
+        data["id"] = data.pop("event_id")
+        data["organizer_id"] = data.pop("organizer")
+        return data
+
+    # ---------- validation ----------
 
     def validate_capacity(self, value):
         if value < 1:
             raise serializers.ValidationError("Capacity must be at least 1.")
         return value
 
-    def _get_or_create_location(self, location_data):
-        if location_data is None:
+    # ---------- helpers ----------
+
+    def _resolve_location(self, validated_data):
+        """
+        Pop the flat location fields out of validated_data and
+        get-or-create a Location instance. Returns None if all blank.
+        """
+        location_name = validated_data.pop("location_name", "").strip()
+        address = validated_data.pop("address", "").strip()
+        city = validated_data.pop("city", "").strip()
+        state = validated_data.pop("state", "").strip()
+        zipcode = validated_data.pop("zipcode", "").strip()
+
+        if not any([location_name, address, city, state, zipcode]):
             return None
 
-        location, _ = Location.objects.get_or_create(
-            title=location_data.get("title", ""),
-            address=location_data.get("address", ""),
-            city=location_data.get("city", ""),
-            state=location_data.get("state", ""),
-            zipcode=location_data.get("zipcode", ""),
+        location, created = Location.objects.get_or_create(
+            title=location_name,
+            city=city,
+            state=state,
+            defaults={
+                "address": address,
+                "zipcode": zipcode,
+            },
         )
+        if not created:
+            location.address = address
+            location.zipcode = zipcode
+            location.save()
+
         return location
+
+    # ---------- create / update ----------
 
     def create(self, validated_data):
         request = self.context["request"]
-        location_data = validated_data.pop("location", None)
-        location = self._get_or_create_location(location_data)
-
+        location = self._resolve_location(validated_data)
         return Event.objects.create(
             organizer=request.user,
             location=location,
@@ -64,11 +116,18 @@ class EventSerializer(serializers.ModelSerializer):
         )
 
     def update(self, instance, validated_data):
-        if "location" in validated_data:
-            location_data = validated_data.pop("location")
-            instance.location = self._get_or_create_location(location_data)
+        location_fields = ["location_name", "address", "city", "state", "zipcode"]
+        if any(f in validated_data for f in location_fields):
+            instance.location = self._resolve_location(validated_data)
+        else:
+            for f in location_fields:
+                validated_data.pop(f, None)
 
-        return super().update(instance, validated_data)
+        for attr, value in validated_data.items():
+            setattr(instance, attr, value)
+
+        instance.save()
+        return instance
 
 
 class TicketSerializer(serializers.ModelSerializer):
