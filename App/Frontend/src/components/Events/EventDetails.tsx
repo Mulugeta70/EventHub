@@ -1,78 +1,53 @@
-import { useParams } from "react-router-dom";
 import { useEffect, useState } from "react";
+import type { EventItem } from "../../types/types";
 import { request } from "../../api/api";
 import "./EventDetails.css";
 
-type Attendee = {
-  id: string;
-  first_name: string;
-  last_name: string;
-  email?: string;
-};
+function formatLocation(loc: EventItem["location_detail"]): string {
+  if (!loc) return "";
+  const parts = [loc.title, loc.address, loc.city, loc.state, loc.zipcode].filter(
+    (p) => p && p.trim() !== ""
+  );
+  return parts.join(", ");
+}
 
-type EventDetailsType = {
-  id: string;
-  title: string;
-  description: string;
-  datetime: string;
-  location: string;
-  capacity: number;
-  registered_count: number;
-  attendees: Attendee[];
-};
+export default function EventList() {
 
-export default function EventDetails() {
-
-  const { id } = useParams();
-
-  const [event, setEvent] = useState<EventDetailsType | null>(null);
+  const [event, setEvent] = useState<EventItem>();
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
 
+  const pathParts = window.location.pathname.split('/');
+  const pk = pathParts[pathParts.length - 1];
+
   useEffect(() => {
-
     async function loadEvent() {
-
-      if (!id) return;
-
       try {
-
-        const res = await request(`events/${id}/`);
-
+        const res = await request(`event/${pk}/`);
         if (!res.ok) {
-          throw new Error("Failed to load event");
+          throw new Error("Failed to load events");
         }
-
         const data = await res.json();
-
-        setEvent(data);
-
+        setEvent(data[0]);
       } catch (err) {
-
-        console.error(err);
-        setError("Could not load event.");
-
+        console.error("Error loading events:", err);
       } finally {
-
         setLoading(false);
-
       }
     }
-
     loadEvent();
+  }, []);
 
-  }, [id]);
-
-  if (loading) {
+  if (!event) {
     return (
       <div className="details-page">
         <div className="details-card">
-          <h2>Loading event...</h2>
+          <h2>Event not found</h2>
         </div>
       </div>
     );
   }
-
+  
   if (error || !event) {
     return (
       <div className="details-page">
@@ -83,25 +58,19 @@ export default function EventDetails() {
     );
   }
 
-  const remainingSpots = event.capacity - event.registered_count;
+  const remainingSpots = event.capacity - event.capacity;
 
-  const googleQuery = encodeURIComponent(event.location);
+  const googleQuery = encodeURIComponent(formatLocation(event.location_detail));
   const embedUrl = `https://www.google.com/maps?q=${googleQuery}&output=embed`;
   const directionsUrl = `https://www.google.com/maps/dir/?api=1&destination=${googleQuery}`;
 
   return (
     <div className="details-page">
-
       <div className="details-card">
-
         <h1>{event.title}</h1>
-
-        <p className="details-description">
-          {event.description}
-        </p>
+        <p className="details-description">{event.description}</p>
 
         <div className="details-info">
-
           <div className="details-box">
             <span className="label">Date</span>
             <span className="value">{event.datetime}</span>
@@ -109,7 +78,7 @@ export default function EventDetails() {
 
           <div className="details-box">
             <span className="label">Location</span>
-            <span className="value">{event.location}</span>
+            <span className="value">{formatLocation(event.location_detail)}</span>
           </div>
 
           <div className="details-box">
@@ -119,12 +88,12 @@ export default function EventDetails() {
 
           <div className="details-box">
             <span className="label">Registered</span>
-            <span className="value">{event.registered_count}</span>
+            <span className="value">Temp</span>
           </div>
 
           <div className="details-box">
             <span className="label">Remaining Spots</span>
-            <span className="value">{remainingSpots}</span>
+            <span className="value">Temp</span>
           </div>
 
         </div>
@@ -145,6 +114,7 @@ export default function EventDetails() {
           View Location & Get Directions
         </a>
 
+        {/*
         <div className="attendees-section">
 
           <h3>Registered Attendees</h3>
@@ -164,9 +134,9 @@ export default function EventDetails() {
           )}
 
         </div>
+        */}
 
       </div>
-
     </div>
   );
 }
