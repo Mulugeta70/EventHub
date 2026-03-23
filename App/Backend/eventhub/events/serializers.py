@@ -19,12 +19,20 @@ class EventSerializer(serializers.ModelSerializer):
             "title",
             "description",
             "datetime",
-            "location",
             "capacity",
             "organizer",
             "created_at",
+            # write-only location fields
+            "location_name",
+            "address",
+            "city",
+            "state",
+            "zipcode",
+            # read-only nested location
+            "location_detail",
         )
         read_only_fields = ("event_id", "organizer", "created_at")
+
 
     def validate_capacity(self, value):
         if value < 1:
