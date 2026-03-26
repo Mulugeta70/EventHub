@@ -14,6 +14,8 @@ function formatLocation(loc: EventItem["location_detail"]): string {
 export default function EventList() {
 
   const [event, setEvent] = useState<EventItem>();
+  const [remainingCapacity, setRemainingCapacity] = useState(0);
+
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
 
@@ -25,18 +27,51 @@ export default function EventList() {
       try {
         const res = await request(`event/${pk}/`);
         if (!res.ok) {
-          throw new Error("Failed to load events");
+          throw new Error("Failed to load general event data");
         }
         const data = await res.json();
         setEvent(data[0]);
+
+        const res2 = await request(`event/${pk}/remaining-capacity/`)
+        if (!res2.ok) {
+          throw new Error("Failed to load event capacity");
+        }
+        const data2 = await res2.json();
+
+        const { remaining_capacity } = data2;
+
+        console.log(remaining_capacity);
+
+        setRemainingCapacity(remaining_capacity);
+        /*
+        if (xyz)
+          const res3 = await request(`event/get/${pk}/attendees/`)
+        if (!res3.ok) {
+          throw new Error("Failed to load attendee list");
+        }
+          data3...
+        const { user_id, attendees } = data3;
+
+        setRemainingCapacity(attendees)
+        */
+
       } catch (err) {
-        console.error("Error loading events:", err);
+        setError("Error loading event:")
+        console.error(error, err);
       } finally {
         setLoading(false);
       }
     }
     loadEvent();
   }, []);
+
+  if (loading) {
+    return (
+      <div className="details-page">
+        <h2>Loading event...</h2>
+      </div>
+    );
+  }
 
   if (!event) {
     return (
@@ -57,8 +92,6 @@ export default function EventList() {
       </div>
     );
   }
-
-  const remainingSpots = event.capacity - event.capacity;
 
   const googleQuery = encodeURIComponent(formatLocation(event.location_detail));
   const embedUrl = `https://www.google.com/maps?q=${googleQuery}&output=embed`;
@@ -86,14 +119,16 @@ export default function EventList() {
             <span className="value">{event.capacity}</span>
           </div>
 
+          {/*
           <div className="details-box">
             <span className="label">Registered</span>
-            <span className="value">Temp</span>
+            <span className="value">{attendeeList}</span>
           </div>
+          */}
 
           <div className="details-box">
             <span className="label">Remaining Spots</span>
-            <span className="value">Temp</span>
+            <span className="value">{remainingCapacity}</span>
           </div>
 
         </div>
