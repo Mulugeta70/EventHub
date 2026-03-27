@@ -1,5 +1,5 @@
 # Sprint 2 – Weekly Scrum Report
-Scrum Master:  
+Scrum Master: Alfredo P. 
 
 ## Week 1
 Date: 2/26 - 3/5
