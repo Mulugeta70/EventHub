@@ -1,5 +1,9 @@
+import logging
+
 from django.template.loader import render_to_string
 from .providers import send_email
+
+logger = logging.getLogger(__name__)
 
 REMINDER_TIME = 15 # minutes before event to send reminder
 
@@ -18,7 +22,6 @@ def send_onboarding_email(user):
         "first_name": user.first_name,
         "login_url": None, # TODO: add maybe
     }
-
     # render template
     html_message = render_to_string(
         "notifications/onboarding.html",
@@ -26,11 +29,14 @@ def send_onboarding_email(user):
     )
     
     # send email
-    send_email(
-        to_email=to_email,
-        subject=subject,
-        html_message=html_message
-    )
+    try:
+        send_email(
+            to_email=to_email,
+            subject=subject,
+            html_message=html_message
+        )
+    except Exception as e:
+        logger.error(f"Failed to send onboarding email to {to_email}: {e}")
     
 def send_booking_confirmation(ticket):
     """
@@ -39,7 +45,6 @@ def send_booking_confirmation(ticket):
     # receipient
     user = ticket.user
     event = ticket.event
-
     to_email = user.email
     
     # subject
@@ -50,9 +55,8 @@ def send_booking_confirmation(ticket):
         "first_name": f"{user.first_name} {user.last_name}",
         "event_title": event.title,
         "event_datetime": event.datetime,
-        "event_location": event.location.title
+        "event_location": event.location.title if event.location else "Online",
     }
-
     # render template
     html_message = render_to_string(
         "notifications/booking_confirmation.html",
@@ -60,11 +64,14 @@ def send_booking_confirmation(ticket):
     )
     
     # send email
-    send_email(
-        to_email=to_email,
-        subject=subject,
-        html_message=html_message
-    )
+    try:
+        send_email(
+            to_email=to_email,
+            subject=subject,
+            html_message=html_message
+        )
+    except Exception as e:
+        logger.error(f"Failed to send booking confirmation to {to_email}: {e}")
     
 def send_event_reminder(ticket):
     """
@@ -84,10 +91,9 @@ def send_event_reminder(ticket):
         "first_name": f"{user.first_name} {user.last_name}",
         "event_title": event.title,
         "event_datetime": event.datetime,
-        "event_location": event.location.title,
+        "event_location": event.location.title if event.location else "Online",
         "reminder_timing": f"{REMINDER_TIME} minutes"
     }
-
     # render template
     html_message = render_to_string(
         "notifications/event_reminder.html",
@@ -95,8 +101,11 @@ def send_event_reminder(ticket):
     )
     
     # send email
-    send_email(
-        to_email=to_email,
-        subject=subject,
-        html_message=html_message
-    )
+    try:
+        send_email(
+            to_email=to_email,
+            subject=subject,
+            html_message=html_message
+        )
+    except Exception as e:
+        logger.error(f"Failed to send event reminder to {to_email}: {e}")

@@ -1,4 +1,6 @@
 import { useEffect, useState } from "react";
+import { useParams, Link } from "react-router-dom";
+import { useAuth } from "../../context/useAuth";
 import type { EventItem } from "../../types/types";
 import { request } from "../../api/api";
 import "./EventDetails.css";
@@ -11,28 +13,32 @@ function formatLocation(loc: EventItem["location_detail"]): string {
   return parts.join(", ");
 }
 
-export default function EventList() {
+export default function EventDetails() {
 
+  const { id } = useParams();
+  const { currentUser } = useAuth();
   const [event, setEvent] = useState<EventItem>();
   const [remainingCapacity, setRemainingCapacity] = useState(0);
 
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
 
-  const pathParts = window.location.pathname.split('/');
-  const pk = pathParts[pathParts.length - 1];
-
   useEffect(() => {
+    if (!currentUser) {
+      setLoading(false);
+      return;
+    }
+
     async function loadEvent() {
       try {
-        const res = await request(`event/${pk}/`);
+        const res = await request(`event/${id}/`);
         if (!res.ok) {
           throw new Error("Failed to load general event data");
         }
         const data = await res.json();
         setEvent(data[0]);
 
-        const res2 = await request(`event/${pk}/remaining-capacity/`)
+        const res2 = await request(`event/${id}/remaining-capacity/`);
         if (!res2.ok) {
           throw new Error("Failed to load event capacity");
         }
@@ -45,7 +51,7 @@ export default function EventList() {
         setRemainingCapacity(remaining_capacity);
         /*
         if (xyz)
-          const res3 = await request(`event/get/${pk}/attendees/`)
+          const res3 = await request(`event/get/${id}/attendees/`)
         if (!res3.ok) {
           throw new Error("Failed to load attendee list");
         }
@@ -57,18 +63,39 @@ export default function EventList() {
 
       } catch (err) {
         setError("Error loading event:")
-        console.error(error, err);
+        console.error(err);
       } finally {
         setLoading(false);
       }
     }
     loadEvent();
-  }, []);
+  }, [id, currentUser]);
 
   if (loading) {
     return (
       <div className="details-page">
         <h2>Loading event...</h2>
+      </div>
+    );
+  }
+
+  if (!currentUser) {
+    return (
+      <div className="details-page">
+        <div className="details-card" style={{ textAlign: "center" }}>
+          <h1>Want to see event details?</h1>
+          <p className="details-description">
+            Please login or create an account to view full event details, register, and get directions.
+          </p>
+          <div style={{ display: "flex", gap: "12px", justifyContent: "center", marginTop: "20px" }}>
+            <Link to="/login" className="details-button">
+              Login
+            </Link>
+            <Link to="/register" className="details-button" style={{ background: "rgba(255,255,255,0.08)", color: "#fff", border: "1px solid rgba(255,255,255,0.15)" }}>
+              Sign Up
+            </Link>
+          </div>
+        </div>
       </div>
     );
   }

@@ -5,6 +5,7 @@ from rest_framework.views import APIView
 from rest_framework.response import Response
 from rest_framework.permissions import IsAuthenticated
 from rest_framework import status, generics
+from rest_framework.permissions import AllowAny
 
 from .models import Event, Ticket, Location
 from .permissions import IsOrganizer
@@ -41,15 +42,15 @@ class Delete_Event_View(APIView):
         return Response(status=status.HTTP_204_NO_CONTENT)
     
 class Get_All_Events(APIView):
-    permission_classes = [IsAuthenticated] # allow any logged in user
-    
+    permission_classes = [AllowAny] # allow any logged in user
+
     def get(self, request):
         events = Event.objects.all().order_by("-created_at")
         serializer = EventSerializer(events, many=True)
         return Response(serializer.data, status=status.HTTP_200_OK)
     
 class Get_One_Event(APIView):
-    permission_classes = [IsAuthenticated] # allow any logged in user
+    permission_classes = [AllowAny] # allow any logged in user
 
     def get(self, request, pk_event):
         event = Event.objects.filter(event_id=pk_event)

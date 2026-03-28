@@ -1,4 +1,3 @@
-/* ── Navbar ── */
 .navbar {
   position: sticky;
   top: 0;
@@ -24,7 +23,6 @@
 
 .nav-right { gap: 8px; }
 
-/* Logo */
 .logo {
   font-family: "Cormorant Garamond", serif !important;
   font-weight: 700 !important;
@@ -45,9 +43,8 @@
   to   { background-position: 200% center; }
 }
 
-/* Nav links */
 .navbar a {
-  font-family: "DM Sans", sans-serif;
+  font-family: 'Times New Roman', Times, serif;
   text-decoration: none;
   color: var(--muted);
   font-weight: 400;
@@ -63,7 +60,7 @@
   color: var(--text);
 }
 
-/* Navbar buttons inherit global .btn system */
+
 .navbar .btn {
   height: 34px;
   padding: 0 20px;
