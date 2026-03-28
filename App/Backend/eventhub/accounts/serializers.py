@@ -92,7 +92,45 @@ class RegisterSerializer(serializers.ModelSerializer):
 
         return user
 
+class LoginSerializer(serializers.Serializer):
+    """Serializer for user login.
+    
+    Authenticates a user by email and password. On successful validation,
+    populates the 'user' field with the authenticated User object.
+    """
+    
+    email = serializers.EmailField()
+    password = serializers.CharField(write_only=True, trim_whitespace=False)
 
+    def validate(self, attrs):
+        """Authenticate user by email and password.
+        
+        Checks that credentials are not empty and valid, then sets the
+        'user' field if authentication succeeds and account is active.
+        """
+        email = attrs.get("email")
+        password = attrs.get("password")
+        
+        if not email or not password:
+            raise serializers.ValidationError("Email and password are required.")
+
+        # Use custom authenticate() 
+        user = authenticate(
+            request=self.context.get("request"),
+            email=email,   # works with custom USERNAME_FIELD = "email"
+            password=password,
+        )
+
+        if not user:
+            raise serializers.ValidationError("Invalid email or password.")
+
+        if not user.is_active:
+            raise serializers.ValidationError("User account is disabled.")
+
+        # Validated data now includes the authenticated user
+        attrs["user"] = user
+        return attrs    
+    
 class UserSerializer(serializers.ModelSerializer):
     """Serializer for User model, used for returning user data in responses.
     
@@ -125,42 +163,3 @@ class UserSerializer(serializers.ModelSerializer):
         if hasattr(obj, "organizer_profile"):
             return obj.organizer_profile.website
         return ""
-
-# class LoginSerializer(serializers.Serializer):
-#     """Serializer for user login.
-    
-#     Authenticates a user by email and password. On successful validation,
-#     populates the 'user' field with the authenticated User object.
-#     """
-    
-#     email = serializers.EmailField()
-#     password = serializers.CharField(write_only=True, trim_whitespace=False)
-
-#     def validate(self, attrs):
-#         """Authenticate user by email and password.
-        
-#         Checks that credentials are not empty and valid, then sets the
-#         'user' field if authentication succeeds and account is active.
-#         """
-#         email = attrs.get("email")
-#         password = attrs.get("password")
-        
-#         if not email or not password:
-#             raise serializers.ValidationError("Email and password are required.")
-
-#         # Use Django's authenticate() with custom email USERNAME_FIELD
-#         user = authenticate(
-#             request=self.context.get("request"),
-#             email=email,   # works with custom USERNAME_FIELD = "email"
-#             password=password,
-#         )
-
-#         if not user:
-#             raise serializers.ValidationError("Invalid email or password.")
-
-#         if not user.is_active:
-#             raise serializers.ValidationError("User account is disabled.")
-
-#         # Validated data now includes the authenticated user
-#         attrs["user"] = user
-#         return attrs    
