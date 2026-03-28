@@ -3,6 +3,7 @@ from .api_views import (
     Create_Event_View, 
     Delete_Event_View, 
     Get_All_Events, 
+    Get_One_Event,
     Get_Search_Events, 
     Register_For_Event_View, 
     Get_My_Tickets, 
@@ -36,12 +37,15 @@ urlpatterns = [
     
     # get
     path("all/", Get_All_Events.as_view(),name="all_events"),
+
+    # get
+    path("<int:pk_event>/", Get_One_Event.as_view(),name="one_event"),
     
     # get
     path("get/<int:event_id>/attendees/", Get_Attendees_View.as_view(), name = "get_attendees"),
     
     # get
-    path("events/<int:event_id>/remaining-capacity/", Get_Event_Remaining_Capacity.as_view(), name="event_remaining_capacity"),    
+    path("<int:event_id>/remaining-capacity/", Get_Event_Remaining_Capacity.as_view(), name="event_remaining_capacity"),    
     
     # get
     path("search/", Get_Search_Events.as_view(), name="search_events"),

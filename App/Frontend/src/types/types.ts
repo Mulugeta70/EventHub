@@ -10,12 +10,21 @@ export interface User {
   user_type: Role;
 }
 
+export interface LocationDetail {
+  id: number;
+  title: string;
+  address: string;
+  city: string;
+  state: string;
+  zipcode: string;
+}
+
 export interface EventItem {
   id: string;
   title: string;
   description: string;
   datetime: string;
-  location: string;
+  location_detail: LocationDetail | null;
   capacity: number;
   organizer_id: number;
 }

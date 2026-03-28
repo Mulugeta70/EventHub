@@ -1,16 +1,7 @@
-
-
-
-
-
 import { useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { useAuth } from "../../context/useAuth";
 import "./Auth.css";
-
-/* -------------------------
-   VALIDATION HELPERS
---------------------------*/
 
 function isValidEmail(email: string) {
   return /^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[A-Za-z]{2,}$/.test(email.trim());
@@ -40,10 +31,6 @@ function isValidWebsite(url: string) {
   }
 }
 
-/* -------------------------
-   COMPONENT
---------------------------*/
-
 export default function Register() {
 
   const { register } = useAuth();
@@ -63,10 +50,7 @@ export default function Register() {
 
   const [formError, setFormError] = useState<string | null>(null);
   const [loading, setLoading] = useState(false);
-
   const [showPasswordRules, setShowPasswordRules] = useState(false);
-
-  /* PASSWORD RULES */
 
   const pass = passwordChecks(password);
 
@@ -128,8 +112,6 @@ export default function Register() {
 
             <form onSubmit={onSubmit}>
 
-              {/* FIRST NAME */}
-
               <label className="label">First Name</label>
               <input
                 className="input"
@@ -142,8 +124,6 @@ export default function Register() {
                   Only letters allowed (2–50 characters)
                 </div>
               )}
-
-              {/* LAST NAME */}
 
               <label className="label" style={{ marginTop: 12 }}>
                 Last Name
@@ -161,8 +141,6 @@ export default function Register() {
                 </div>
               )}
 
-              {/* EMAIL */}
-
               <label className="label" style={{ marginTop: 12 }}>
                 Email
               </label>
@@ -179,8 +157,6 @@ export default function Register() {
                 </div>
               )}
 
-              {/* PASSWORD */}
-
               <label className="label" style={{ marginTop: 12 }}>
                 Password
               </label>
@@ -193,8 +169,6 @@ export default function Register() {
                 onBlur={() => setShowPasswordRules(false)}
                 onChange={(e) => setPassword(e.target.value)}
               />
-
-              {/* SHOW RULES ONLY WHILE TYPING */}
 
               {showPasswordRules && (
                 <>
@@ -214,8 +188,6 @@ export default function Register() {
                   </ul>
                 </>
               )}
-
-              {/* CONFIRM PASSWORD */}
 
               <label className="label" style={{ marginTop: 12 }}>
                 Confirm Password
@@ -240,8 +212,6 @@ export default function Register() {
                 </div>
               )}
 
-              {/* ACCOUNT TYPE */}
-
               <label className="label" style={{ marginTop: 12 }}>
                 Account Type
               </label>
@@ -256,8 +226,6 @@ export default function Register() {
                 <option value="attendee">Attendee</option>
                 <option value="organizer">Organizer</option>
               </select>
-
-              {/* ORGANIZER FIELDS */}
 
               {userType === "organizer" && (
                 <>
@@ -290,8 +258,6 @@ export default function Register() {
               )}
 
               {formError && <div className="error">{formError}</div>}
-
-              {/* SUBMIT */}
 
               <button
                 className="btn btn-primary"

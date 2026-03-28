@@ -42,9 +42,6 @@ async function refreshAccessToken(): Promise<string | null> {
   return accessToken;
 }
 
-/*
-GENERIC REQUEST
-*/
 export async function request(endpoint: string, options: RequestInit = {}) {
 
   const headers: Record<string, string> = {
@@ -61,9 +58,6 @@ export async function request(endpoint: string, options: RequestInit = {}) {
     headers,
   });
 
-  /*
-  TOKEN EXPIRED
-  */
   if (response.status === 401 && refreshToken) {
 
     const newAccess = await refreshAccessToken();
@@ -83,9 +77,6 @@ export async function request(endpoint: string, options: RequestInit = {}) {
   return response;
 }
 
-/*
-LOGIN
-*/
 export async function loginUser(email: string, password: string) {
 
   const res = await fetch(`${API_BASE}/account/api/login/`, {
@@ -110,9 +101,6 @@ export async function loginUser(email: string, password: string) {
   return data;
 }
 
-/*
-REGISTER
-*/
 export async function registerUser(payload: {
   first_name: string;
   last_name: string;
@@ -139,9 +127,6 @@ export async function registerUser(payload: {
   return res.json();
 }
 
-/*
-PROFILE
-*/
 export async function getProfile() {
 
   const res = await request("/account/api/auth/profile/");
@@ -153,9 +138,6 @@ export async function getProfile() {
   return res.json();
 }
 
-/*
-LOGOUT
-*/
 export function logoutUser() {
   clearTokens();
 }

@@ -48,12 +48,20 @@ class Get_All_Events(APIView):
         serializer = EventSerializer(events, many=True)
         return Response(serializer.data, status=status.HTTP_200_OK)
     
+class Get_One_Event(APIView):
+    permission_classes = [IsAuthenticated] # allow any logged in user
+
+    def get(self, request, pk_event):
+        event = Event.objects.filter(event_id=pk_event)
+        serializer = EventSerializer(event, many=True)
+        return Response(serializer.data, status=status.HTTP_200_OK)
+    
 class Get_Search_Events(APIView):
     permission_classes = [IsAuthenticated] # allow any logged in user
     
     def get(self, request):
         query = request.query_params.get("q", "")
-        filtesr = Q(title__icontains=query) | Q(description__icontains=query) | Q(location__title__icontains=query)  
+        filters = Q(title__icontains=query) | Q(description__icontains=query) | Q(location__title__icontains=query)  
         events = Event.objects.filter(filters).order_by("-created_at")
         serializer = EventSerializer(events, many=True)
         return Response(serializer.data, status=status.HTTP_200_OK)
@@ -192,19 +200,6 @@ class Update_Event_View(APIView):
             return Response(serializer.data, status=status.HTTP_200_OK)
         else:    
             return Response(serializer.errors, status=status.HTTP_404_NOT_FOUND)
-
-    def put(self, request, pk, *args, **kwargs):
-        pk = self.kwargs.get('pk')
-        event = self.get_object(pk)
-        
-        if event.organizer != request.user:
-            return Response({"detail": "Not allowed."}, status=status.HTTP_403_FORBIDDEN)
-        
-        serializer = EventSerializer(event, data=request.data)
-        if serializer.is_valid():
-            serializer.save() # This is what performs the actual update, it's a built in function
-            return Response(serializer.data, status=status.HTTP_200_OK)
-        return Response(serializer.errors, status=status.HTTP_400_BAD_REQUEST)
 
     def patch(self, request, pk, *args, **kwargs):
         pk = self.kwargs.get('pk')
