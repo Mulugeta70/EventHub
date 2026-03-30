@@ -67,4 +67,7 @@ urlpatterns = [
     
     #post
     path("get-directions/<int:event_id>/",GetTravelDirectionsView.as_view(),name="google_directions")
+    
+    
+
 ]

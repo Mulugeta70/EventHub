@@ -223,7 +223,7 @@ def build_google_directions_url(location: Location, mode: str) -> str:
         location.address,
         location.city,
         location.state,
-        location.country,
+        location.zipcode,
     ]
 
     address = ", ".join(p for p in parts if p)
@@ -242,13 +242,8 @@ class TravelMode(models.TextChoices):
     TRANSIT = "transit", "Transit"
 
 class GetTravelDirectionsView(APIView):
-    def get(self, request, event_id):
+    def post(self, request, event_id):
         event = Event.objects.get(pk=event_id)
-
-        mode = request.GET.get("mode", TravelMode.DRIVING)
-        
-        if mode not in TravelMode.values:
-            return Response({"error": "Invalid travel mode"}, status=400)
 
         if(event.location is None):
             return Response({
@@ -256,13 +251,22 @@ class GetTravelDirectionsView(APIView):
                 "location": "Online only"
                 }, status=status.HTTP_200_OK
             )
+
+        mode = request.data.get("mode", TravelMode.DRIVING)
+        if isinstance(mode, str):
+            mode = mode.lower()
+
         
-        url = build_google_directions_url(event.location, mode)
+        if mode not in TravelMode.values:
+            return Response({"error": "Invalid travel mode"}, status=400)
+
+        travel_mode = TravelMode(mode)
+        
+        url = build_google_directions_url(event.location, travel_mode.value)
 
         return Response({
             "event_id": event.event_id,
-            "mode": mode,
-            "label": TravelMode(mode).label,
+            "mode": travel_mode.value,
+            "label": travel_mode.label,
             "url": url,
-        }, status=status.HTTP_200_OK
-        )
+        }, status=status.HTTP_200_OK)
