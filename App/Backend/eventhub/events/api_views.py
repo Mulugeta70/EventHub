@@ -242,7 +242,7 @@ class TravelMode(models.TextChoices):
     TRANSIT = "transit", "Transit"
 
 class GetTravelDirectionsView(APIView):
-    def post(self, request, event_id):
+    def get(self, request, event_id):
         event = Event.objects.get(pk=event_id)
 
         if(event.location is None):
@@ -252,21 +252,25 @@ class GetTravelDirectionsView(APIView):
                 }, status=status.HTTP_200_OK
             )
 
-        mode = request.data.get("mode", TravelMode.DRIVING)
-        if isinstance(mode, str):
-            mode = mode.lower()
+        directions = []
 
-        
-        if mode not in TravelMode.values:
-            return Response({"error": "Invalid travel mode"}, status=400)
-
-        travel_mode = TravelMode(mode)
-        
-        url = build_google_directions_url(event.location, travel_mode.value)
+        for mode in TravelMode:
+            directions.append({
+                "mode": mode.value,
+                "label": mode.label,
+                "url": build_google_directions_url(
+                    event.location,
+                    mode.value
+                )
+            })
 
         return Response({
             "event_id": event.event_id,
-            "mode": travel_mode.value,
-            "label": travel_mode.label,
-            "url": url,
+            "directions": directions
         }, status=status.HTTP_200_OK)
+
+
+"""
+class GetMapFrameView(APIView):
+    def(self, request, event_id):
+"""     
