@@ -1,76 +1,41 @@
-const API_BASE = "http://127.0.0.1:8000/";
+const API_BASE = "http://localhost:8000/";
 
-let accessToken: string | null = null;
-let refreshToken: string | null = null;
-
-export function setTokens(access: string, refresh: string) {
-  accessToken = access;
-  refreshToken = refresh;
-}
-
-export function clearTokens() {
-  accessToken = null;
-  refreshToken = null;
-}
-
-/*
-REFRESH TOKEN
-*/
-async function refreshAccessToken(): Promise<string | null> {
-
-  if (!refreshToken) return null;
-
-  const res = await fetch(`${API_BASE}/account/api/login/refresh`, {
-    method: "POST",
-    headers: {
-      "Content-Type": "application/json",
-    },
-    body: JSON.stringify({
-      refresh: refreshToken,
-    }),
-  });
-
-  if (!res.ok) {
-    clearTokens();
-    return null;
+async function refreshAccessToken(): Promise<boolean> {
+  try {
+    const res = await fetch(`${API_BASE}account/api/auth/refresh/`, {
+      method: "POST",
+      credentials: "include",
+      headers: {
+        "Content-Type": "application/json",
+      },
+    });
+    return res.ok;
+  } catch {
+    return false;
   }
-
-  const data = await res.json();
-
-  accessToken = data.access;
-
-  return accessToken;
 }
 
 export async function request(endpoint: string, options: RequestInit = {}) {
-
   const headers: Record<string, string> = {
     "Content-Type": "application/json",
     ...(options.headers as Record<string, string> || {})
   };
 
-  if (accessToken) {
-    headers["Authorization"] = `Bearer ${accessToken}`;
-  }
-
   let response = await fetch(`${API_BASE}${endpoint}`, {
     ...options,
     headers,
+    credentials: "include",
   });
 
-  if (response.status === 401 && refreshToken) {
-
-    const newAccess = await refreshAccessToken();
-
-    if (newAccess) {
-
-      headers["Authorization"] = `Bearer ${newAccess}`;
-
+  // If 401, try refreshing the token and retry
+  if (response.status === 401) {
+    const refreshed = await refreshAccessToken();
+    if (refreshed) {
       response = await fetch(`${API_BASE}${endpoint}`, {
         ...options,
         headers,
+        credentials: "include",
       });
-
     }
   }
 
@@ -78,9 +43,9 @@ export async function request(endpoint: string, options: RequestInit = {}) {
 }
 
 export async function loginUser(email: string, password: string) {
-
-  const res = await fetch(`${API_BASE}/account/api/login/`, {
+  const res = await fetch(`${API_BASE}account/api/auth/login/`, {
     method: "POST",
+    credentials: "include",
     headers: {
       "Content-Type": "application/json",
     },
@@ -94,11 +59,7 @@ export async function loginUser(email: string, password: string) {
     throw new Error("Invalid credentials");
   }
 
-  const data = await res.json();
-
-  setTokens(data.access, data.refresh);
-
-  return data;
+  return res.json();
 }
 
 export async function registerUser(payload: {
@@ -110,9 +71,9 @@ export async function registerUser(payload: {
   company?: string;
   website?: string;
 }) {
-
-  const res = await fetch("http://127.0.0.1:8000/account/api/auth/register/", {
+  const res = await fetch(`${API_BASE}account/api/auth/register/`, {
     method: "POST",
+    credentials: "include",
     headers: {
       "Content-Type": "application/json",
     },
@@ -128,16 +89,19 @@ export async function registerUser(payload: {
 }
 
 export async function getProfile() {
-
-  const res = await request("/account/api/auth/profile/");
-
+  const res = await request("account/api/auth/profile/");
   if (!res.ok) {
     throw new Error("Failed to load profile");
   }
-
   return res.json();
 }
 
-export function logoutUser() {
-  clearTokens();
+export async function logoutUser() {
+  await fetch(`${API_BASE}account/api/auth/logout/`, {
+    method: "POST",
+    credentials: "include",
+    headers: {
+      "Content-Type": "application/json",
+    },
+  });
 }

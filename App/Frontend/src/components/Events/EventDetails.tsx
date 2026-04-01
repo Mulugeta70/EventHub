@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { useParams, Link } from "react-router-dom";
+import { useParams, Link, useNavigate } from "react-router-dom";
 import { useAuth } from "../../context/useAuth";
 import type { EventItem } from "../../types/types";
 import { request } from "../../api/api";
@@ -13,12 +13,27 @@ function formatLocation(loc: EventItem["location_detail"]): string {
   return parts.join(", ");
 }
 
+function formatDate(datetime: string): string {
+  const date = new Date(datetime);
+  return date.toLocaleDateString("en-US", {
+    weekday: "long",
+    year: "numeric",
+    month: "long",
+    day: "numeric",
+  }) + " at " + date.toLocaleTimeString("en-US", {
+    hour: "numeric",
+    minute: "2-digit",
+  });
+}
+
 export default function EventDetails() {
 
   const { id } = useParams();
+  const navigate = useNavigate();
   const { currentUser } = useAuth();
   const [event, setEvent] = useState<EventItem>();
   const [remainingCapacity, setRemainingCapacity] = useState(0);
+  const [organizerName, setOrganizerName] = useState("");
 
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
@@ -49,17 +64,14 @@ export default function EventDetails() {
         console.log(remaining_capacity);
 
         setRemainingCapacity(remaining_capacity);
-        /*
-        if (xyz)
-          const res3 = await request(`event/get/${id}/attendees/`)
-        if (!res3.ok) {
-          throw new Error("Failed to load attendee list");
-        }
-          data3...
-        const { user_id, attendees } = data3;
 
-        setRemainingCapacity(attendees)
-        */
+        try {
+          const res3 = await request(`event/get/${id}/attendees/`);
+          if (res3.ok) {
+            setOrganizerName("You");
+          }
+        } catch {
+        }
 
       } catch (err) {
         setError("Error loading event:")
@@ -120,6 +132,9 @@ export default function EventDetails() {
     );
   }
 
+  const isOnline = !event.location_detail ||
+    event.location_detail.title.toLowerCase() === "online";
+
   const googleQuery = encodeURIComponent(formatLocation(event.location_detail));
   const embedUrl = `https://www.google.com/maps?q=${googleQuery}&output=embed`;
   const directionsUrl = `https://www.google.com/maps/dir/?api=1&destination=${googleQuery}`;
@@ -127,31 +142,37 @@ export default function EventDetails() {
   return (
     <div className="details-page">
       <div className="details-card">
+
+        <button className="back-btn" onClick={() => navigate("/explore")}>
+          ← Back to Explore
+        </button>
+
         <h1>{event.title}</h1>
         <p className="details-description">{event.description}</p>
+
+        {organizerName && (
+          <p className="details-organizer">
+            Organized by <strong>{organizerName}</strong>
+          </p>
+        )}
 
         <div className="details-info">
           <div className="details-box">
             <span className="label">Date</span>
-            <span className="value">{event.datetime}</span>
+            <span className="value">{formatDate(event.datetime)}</span>
           </div>
 
           <div className="details-box">
             <span className="label">Location</span>
-            <span className="value">{formatLocation(event.location_detail)}</span>
+            <span className="value">
+              {isOnline ? "Online" : formatLocation(event.location_detail)}
+            </span>
           </div>
 
           <div className="details-box">
             <span className="label">Capacity</span>
             <span className="value">{event.capacity}</span>
           </div>
-
-          {/*
-          <div className="details-box">
-            <span className="label">Registered</span>
-            <span className="value">{attendeeList}</span>
-          </div>
-          */}
 
           <div className="details-box">
             <span className="label">Remaining Spots</span>
@@ -160,21 +181,25 @@ export default function EventDetails() {
 
         </div>
 
-        <div className="details-map">
-          <iframe
-            src={embedUrl}
-            loading="lazy"
-          />
-        </div>
+        {!isOnline && (
+          <>
+            <div className="details-map">
+              <iframe
+                src={embedUrl}
+                loading="lazy"
+              />
+            </div>
 
-        <a
-          href={directionsUrl}
-          target="_blank"
-          rel="noopener noreferrer"
-          className="details-button"
-        >
-          View Location & Get Directions
-        </a>
+            <a
+              href={directionsUrl}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="details-button"
+            >
+              View Location & Get Directions
+            </a>
+          </>
+        )}
 
         {/*
         <div className="attendees-section">
