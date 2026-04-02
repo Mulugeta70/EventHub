@@ -36,7 +36,7 @@ def _split_csv_env(name: str, default: str) -> list[str]:
     return [item.strip() for item in raw.split(",") if item.strip()]
 
 
-ALLOWED_HOSTS = _split_csv_env("ALLOWED_HOSTS", "localhost,127.0.0.1")
+ALLOWED_HOSTS = _split_csv_env("ALLOWED_HOSTS", "localhost, 127.0.0.1, 136.117.148.183")
 
 # Application definition
 
