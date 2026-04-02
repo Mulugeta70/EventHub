@@ -22,7 +22,6 @@ export default function EventList() {
   const [query, setQuery] = useState("");
   const [loading, setLoading] = useState(true);
   const [toast, setToast] = useState<{ message: string; type: "success" | "error" } | null>(null);
-  const [remaining, setRemaining] = useState<Record<string, number>>({});
   const [deletingEvent, setDeletingEvent] = useState<EventItem | null>(null);
   const [deleteLoading, setDeleteLoading] = useState(false);
 
@@ -31,47 +30,32 @@ export default function EventList() {
     setTimeout(() => setToast(null), 3000);
   }
 
-  async function fetchRemaining(eventId: string) {
+  async function loadEvents() {
     try {
-      const res = await request(`/event/${eventId}/remaining-capacity/`);
-      if (res.ok) {
-        const data = await res.json();
-        setRemaining(prev => ({ ...prev, [String(eventId)]: data.remaining_capacity }));
+      const res = await request("event/all/");
+      if (!res.ok) {
+        throw new Error("Failed to load events");
+      }
+      const data = await res.json();
+      setEvents(data);
+
+      if (currentUser) {
+        const ticketsRes = await request("/event/my-tickets/");
+        if (ticketsRes.ok) {
+          const ticketsData = await ticketsRes.json();
+          setTickets(ticketsData);
+        }
+      } else {
+        setTickets([]);
       }
     } catch (err) {
-      console.error("Failed to fetch remaining capacity:", err);
+      console.error("Error loading events:", err);
+    } finally {
+      setLoading(false);
     }
   }
 
   useEffect(() => {
-    async function loadEvents() {
-      try {
-        const res = await request("event/all/");
-        if (!res.ok) {
-          throw new Error("Failed to load events");
-        }
-        const data = await res.json();
-        setEvents(data);
-
-        data.forEach((event: EventItem) => {
-          fetchRemaining(String(event.id));
-        });
-
-        if (currentUser) {
-          const ticketsRes = await request("/event/my-tickets/");
-          if (ticketsRes.ok) {
-            const ticketsData = await ticketsRes.json();
-            setTickets(ticketsData);
-          }
-        } else {
-          setTickets([]);
-        }
-      } catch (err) {
-        console.error("Error loading events:", err);
-      } finally {
-        setLoading(false);
-      }
-    }
     loadEvents();
   }, [currentUser]);
 
@@ -117,16 +101,7 @@ export default function EventList() {
         return;
       }
       showToast("Successfully registered!");
-      const newTicket = await res.json().catch(() => null);
-      if (newTicket) {
-        setTickets(prev => [...prev, newTicket]);
-      } else {
-        const ticketsRes = await request("/event/my-tickets/");
-        if (ticketsRes.ok) {
-          setTickets(await ticketsRes.json());
-        }
-      }
-      fetchRemaining(eventId);
+      loadEvents();
     } catch (err) {
       console.error("Registration error:", err);
       showToast("Registration failed", "error");
@@ -143,8 +118,7 @@ export default function EventList() {
         return;
       }
       showToast("Successfully unregistered!");
-      setTickets(prev => prev.filter(t => String(t.event) !== String(eventId)));
-      fetchRemaining(eventId);
+      loadEvents();
     } catch (err) {
       console.error("Unregister error:", err);
       showToast("Failed to unregister", "error");
@@ -244,7 +218,7 @@ export default function EventList() {
         {filtered.map((event) => {
           const locationStr = formatLocation(event.location_detail);
           const isRegistered = registeredEventIds.has(String(event.id));
-          const seatsLeft = remaining[String(event.id)] ?? event.capacity;
+          const seatsLeft = event.remaining_capacity ?? event.capacity;
           const isFull = seatsLeft <= 0;
           const isOwner = currentUser && String(currentUser.id) === String(event.organizer_id);
 
