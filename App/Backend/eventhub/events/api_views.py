@@ -243,7 +243,7 @@ class TravelMode(models.TextChoices):
 
 class GetTravelDirectionsView(APIView):
     def get(self, request, event_id):
-        event = Event.objects.get(pk=event_id)
+        event = get_object_or_404(Event, pk=event_id)  
 
         if(event.location is None):
             return Response({
@@ -269,8 +269,10 @@ class GetTravelDirectionsView(APIView):
             "directions": directions
         }, status=status.HTTP_200_OK)
 
+class GetLocationView(APIView):
+    def get(self, request, event_id):
+        event = get_object_or_404(Event, pk=event_id)  
 
-"""
-class GetMapFrameView(APIView):
-    def(self, request, event_id):
-"""     
+        return Response({
+            "location": event.location
+        })
