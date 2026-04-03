@@ -1,4 +1,4 @@
-const API_BASE = "http://localhost:8000/";
+const API_BASE = "http://136.117.148.183:8000/";
 
 async function refreshAccessToken(): Promise<boolean> {
   try {
