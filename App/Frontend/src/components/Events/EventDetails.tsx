@@ -26,6 +26,47 @@ function formatDate(datetime: string): string {
   });
 }
 
+function getCountdown(datetime: string): string | null {
+  const now = new Date().getTime();
+  const target = new Date(datetime).getTime();
+  const diff = target - now;
+
+  if (diff <= 0) return null;
+
+  const days = Math.floor(diff / (1000 * 60 * 60 * 24));
+  const hours = Math.floor((diff % (1000 * 60 * 60 * 24)) / (1000 * 60 * 60));
+  const minutes = Math.floor((diff % (1000 * 60 * 60)) / (1000 * 60));
+  const seconds = Math.floor((diff % (1000 * 60)) / 1000);
+
+  const parts = [];
+  if (days > 0) parts.push(`${days}d`);
+  if (hours > 0) parts.push(`${hours}h`);
+  if (minutes > 0) parts.push(`${minutes}m`);
+  parts.push(`${seconds}s`);
+
+  return parts.join(" ");
+}
+
+function EventDetailsSkeleton() {
+  return (
+    <div className="details-page">
+      <div className="details-card">
+        <div className="skeleton skeleton-back-btn" />
+        <div className="skeleton skeleton-title" />
+        <div className="skeleton skeleton-description" />
+        <div className="skeleton skeleton-description short" />
+        <div className="skeleton skeleton-countdown" />
+        <div className="details-info">
+          <div className="skeleton skeleton-box" />
+          <div className="skeleton skeleton-box" />
+          <div className="skeleton skeleton-box" />
+          <div className="skeleton skeleton-box" />
+        </div>
+      </div>
+    </div>
+  );
+}
+
 export default function EventDetails() {
 
   const { id } = useParams();
@@ -34,6 +75,7 @@ export default function EventDetails() {
   const [event, setEvent] = useState<EventItem>();
   const [remainingCapacity, setRemainingCapacity] = useState(0);
   const [organizerName, setOrganizerName] = useState("");
+  const [countdown, setCountdown] = useState<string | null>(null);
 
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
@@ -58,11 +100,7 @@ export default function EventDetails() {
           throw new Error("Failed to load event capacity");
         }
         const data2 = await res2.json();
-
         const { remaining_capacity } = data2;
-
-        console.log(remaining_capacity);
-
         setRemainingCapacity(remaining_capacity);
 
         try {
@@ -74,7 +112,7 @@ export default function EventDetails() {
         }
 
       } catch (err) {
-        setError("Error loading event:")
+        setError("Error loading event:");
         console.error(err);
       } finally {
         setLoading(false);
@@ -83,12 +121,21 @@ export default function EventDetails() {
     loadEvent();
   }, [id, currentUser]);
 
+  // Live countdown timer
+  useEffect(() => {
+    if (!event) return;
+
+    const update = () => {
+      setCountdown(getCountdown(event.datetime));
+    };
+
+    update();
+    const interval = setInterval(update, 1000);
+    return () => clearInterval(interval);
+  }, [event]);
+
   if (loading) {
-    return (
-      <div className="details-page">
-        <h2>Loading event...</h2>
-      </div>
-    );
+    return <EventDetailsSkeleton />;
   }
 
   if (!currentUser) {
@@ -112,16 +159,6 @@ export default function EventDetails() {
     );
   }
 
-  if (!event) {
-    return (
-      <div className="details-page">
-        <div className="details-card">
-          <h2>Event not found</h2>
-        </div>
-      </div>
-    );
-  }
-  
   if (error || !event) {
     return (
       <div className="details-page">
@@ -134,6 +171,7 @@ export default function EventDetails() {
 
   const isOnline = !event.location_detail ||
     event.location_detail.title.toLowerCase() === "online";
+  const isPast = new Date(event.datetime) < new Date();
 
   const googleQuery = encodeURIComponent(formatLocation(event.location_detail));
   const embedUrl = `https://www.google.com/maps?q=${googleQuery}&output=embed`;
@@ -155,6 +193,17 @@ export default function EventDetails() {
             Organized by <strong>{organizerName}</strong>
           </p>
         )}
+
+        {countdown ? (
+          <div className="countdown">
+            <span className="countdown-label">Starts in</span>
+            <span className="countdown-time">{countdown}</span>
+          </div>
+        ) : isPast ? (
+          <div className="countdown ended">
+            <span className="countdown-label">This event has ended</span>
+          </div>
+        ) : null}
 
         <div className="details-info">
           <div className="details-box">
@@ -178,7 +227,6 @@ export default function EventDetails() {
             <span className="label">Remaining Spots</span>
             <span className="value">{remainingCapacity}</span>
           </div>
-
         </div>
 
         {!isOnline && (
@@ -200,28 +248,6 @@ export default function EventDetails() {
             </a>
           </>
         )}
-
-        {/*
-        <div className="attendees-section">
-
-          <h3>Registered Attendees</h3>
-
-          {event.attendees.length === 0 ? (
-            <p>No attendees yet.</p>
-          ) : (
-            <ul className="attendees-list">
-
-              {event.attendees.map((a) => (
-                <li key={a.id}>
-                  {a.first_name} {a.last_name}
-                </li>
-              ))}
-
-            </ul>
-          )}
-
-        </div>
-        */}
 
       </div>
     </div>
