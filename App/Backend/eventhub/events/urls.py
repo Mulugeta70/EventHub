@@ -74,4 +74,7 @@ urlpatterns = [
     
     # get
     path("ics/<int:event_id>/", Get_Download_ICS_View.as_view(), name="save_event_ics"),
+    
+    
+
 ]

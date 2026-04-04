@@ -1,18 +1,48 @@
+import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
+import { request } from "../../api/api";
+import type { EventItem } from "../../types/types";
 import "./Home.css";
 
+function formatLocation(loc: EventItem["location_detail"]): string {
+  if (!loc) return "TBD";
+  const parts = [loc.title, loc.city].filter(
+    (p) => p && p.trim() !== ""
+  );
+  return parts.join(", ") || "TBD";
+}
+
 export default function Home() {
+  const [featured, setFeatured] = useState<EventItem[]>([]);
+
+  useEffect(() => {
+    async function loadFeatured() {
+      try {
+        const res = await request("event/all/");
+        if (res.ok) {
+          const data = await res.json();
+          const upcoming = data
+            .filter((e: EventItem) => new Date(e.datetime) > new Date())
+            .slice(0, 3);
+          setFeatured(upcoming);
+        }
+      } catch (err) {
+        console.error("Failed to load featured events:", err);
+      }
+    }
+    loadFeatured();
+  }, []);
+
   return (
     <div className="home">
+
       <section className="hero">
         <h1>
           Discover experiences that <span>inspire you.</span>
         </h1>
-
         <p>
           Join events, connect with communities, and manage everything in one place.
         </p>
-
         <div className="hero-buttons">
           <Link to="/explore" className="btn primary">
             Explore Events
@@ -23,22 +53,63 @@ export default function Home() {
         </div>
       </section>
 
-      <section className="stats">
-        <div className="stat">
-          <h2>1K+</h2>
-          <p>Active Events</p>
-        </div>
+      {/* Featured Events */}
+      {featured.length > 0 && (
+        <section className="featured">
+          <Link to="/explore" className="featured-title-link">
+            <h2 className="featured-title">Upcoming Events →</h2>
+          </Link>
+          <div className="featured-grid">
+            {featured.map(event => {
+              const seatsLeft = event.remaining_capacity ?? event.capacity;
+              return (
+                <Link to="/explore" className="featured-card" key={event.id}>
+                  <div className="featured-date-bar">
+                    <span className="featured-month">
+                      {new Date(event.datetime).toLocaleDateString("en-US", { month: "short" })}
+                    </span>
+                    <span className="featured-day">
+                      {new Date(event.datetime).getDate()}
+                    </span>
+                  </div>
+                  <h3 className="featured-name">{event.title}</h3>
+                  <p className="featured-loc">{formatLocation(event.location_detail)}</p>
+                  <div className="featured-bottom">
+                    <span className={`featured-seats ${seatsLeft <= 0 ? "full" : ""}`}>
+                      {seatsLeft > 0 ? `${seatsLeft} spots open` : "Sold out"}
+                    </span>
+                    <span className="featured-time">
+                      {new Date(event.datetime).toLocaleTimeString("en-US", { hour: "numeric", minute: "2-digit" })}
+                    </span>
+                  </div>
+                </Link>
+              );
+            })}
+          </div>
+        </section>
+      )}
 
-        <div className="stat">
-          <h2>20K+</h2>
-          <p>Registered Users</p>
-        </div>
-
-        <div className="stat">
-          <h2>98%</h2>
-          <p>User Satisfaction</p>
+      <section className="how-it-works">
+        <h2 className="how-title">How It Works</h2>
+        <div className="how-grid">
+          <div className="how-step">
+            <div className="how-number">1</div>
+            <h3>Browse</h3>
+            <p>Explore events happening near you or online.</p>
+          </div>
+          <div className="how-step">
+            <div className="how-number">2</div>
+            <h3>Register</h3>
+            <p>Sign up for events with one click.</p>
+          </div>
+          <div className="how-step">
+            <div className="how-number">3</div>
+            <h3>Attend</h3>
+            <p>Show up, connect, and enjoy the experience.</p>
+          </div>
         </div>
       </section>
+
     </div>
   );
 }

@@ -1,8 +1,7 @@
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import type { ReactNode } from "react";
 import { AuthContext } from "./AuthContext";
 import type { User } from "../types/types";
-
 import {
   loginUser,
   registerUser,
@@ -11,8 +10,22 @@ import {
 } from "../api/api";
 
 export function AuthProvider({ children }: { children: ReactNode }) {
-
   const [currentUser, setCurrentUser] = useState<User | null>(null);
+  const [loading, setLoading] = useState(true);
+
+  useEffect(() => {
+    async function loadUser() {
+      try {
+        const profile = await getProfile();
+        setCurrentUser(profile);
+      } catch {
+        setCurrentUser(null);
+      } finally {
+        setLoading(false);
+      }
+    }
+    loadUser();
+  }, []);
 
   const register = async (data: {
     first_name: string;
@@ -23,44 +36,33 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     company?: string;
     website?: string;
   }) => {
-
     try {
-
       await registerUser(data);
       return { ok: true };
-
     } catch (err: any) {
-
       return {
         ok: false,
         message: err.message || "Registration failed",
       };
-
     }
   };
 
   const login = async (email: string, password: string) => {
-
     try {
       await loginUser(email, password);
       const profile = await getProfile();
       setCurrentUser(profile);
       return { ok: true };
-
     } catch (err: any) {
-
       return {
         ok: false,
         message: err.message || "Login failed",
       };
-
     }
   };
 
-  const logout = () => {
-
-    logoutUser();
-
+  const logout = async () => {
+    await logoutUser();
     setCurrentUser(null);
   };
 
@@ -73,6 +75,10 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     }),
     [currentUser]
   );
+
+  if (loading) {
+    return null;
+  }
 
   return (
     <AuthContext.Provider value={value}>

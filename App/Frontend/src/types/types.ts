@@ -26,12 +26,13 @@ export interface EventItem {
   datetime: string;
   location_detail: LocationDetail | null;
   capacity: number;
+  remaining_capacity: number;
   organizer_id: number;
 }
 
 export interface Ticket {
-  id: string;
-  event_id: string;
-  user_id: number;
-  purchased_at?: string;
+  ticket_id: number;
+  event: number;
+  user: string;
+  created_at?: string;
 }

@@ -36,8 +36,7 @@ def _split_csv_env(name: str, default: str) -> list[str]:
     return [item.strip() for item in raw.split(",") if item.strip()]
 
 
-ALLOWED_HOSTS = _split_csv_env("ALLOWED_HOSTS", "localhost,127.0.0.1")
-
+ALLOWED_HOSTS = _split_csv_env("ALLOWED_HOSTS", "localhost, 127.0.0.1, 136.117.148.183")
 
 # Application definition
 
@@ -144,7 +143,7 @@ SIMPLE_JWT = {
     "ACCESS_TOKEN_LIFETIME": timedelta(hours=1),
     "REFRESH_TOKEN_LIFETIME": timedelta(days=7),
     "HTTP_ONLY": True,
-    "SECURE": True,
+    "SECURE": False,
     "SAME_SITE": "Lax"
     # …other settings…
 }
@@ -157,12 +156,12 @@ AUTH_USER_MODEL = 'accounts.User'
 # Override via env vars when deploying.
 CORS_ALLOWED_ORIGINS = _split_csv_env(
     "CORS_ALLOWED_ORIGINS",
-    "http://localhost:5173,http://127.0.0.1:5173",
+    "http://localhost:5173,http://127.0.0.1:5173,http://136.117.148.183:5173",
 )
-
+CORS_ALLOW_CREDENTIALS = True
 CSRF_TRUSTED_ORIGINS = _split_csv_env(
     "CSRF_TRUSTED_ORIGINS",
-    "http://localhost:5173,http://127.0.0.1:5173",
+    "http://localhost:5173,http://127.0.0.1:5173,http://136.117.148.183:5173",
 )
 
 

@@ -5,6 +5,7 @@ from rest_framework.views import APIView
 from rest_framework.response import Response
 from rest_framework.permissions import IsAuthenticated
 from rest_framework import status, generics
+from rest_framework.permissions import AllowAny
 
 from .models import Event, Ticket, Location
 from .permissions import IsOrganizer
@@ -38,15 +39,15 @@ class Delete_Event_View(APIView):
         return Response(status=status.HTTP_204_NO_CONTENT)
     
 class Get_All_Events(APIView):
-    permission_classes = [IsAuthenticated] # allow any logged in user
-    
+    permission_classes = [AllowAny] # allow any logged in user
+
     def get(self, request):
         events = Event.objects.all().order_by("-created_at")
         serializer = EventSerializer(events, many=True)
         return Response(serializer.data, status=status.HTTP_200_OK)
     
 class Get_One_Event(APIView):
-    permission_classes = [IsAuthenticated] # allow any logged in user
+    permission_classes = [AllowAny] # allow any logged in user
 
     def get(self, request, pk_event):
         event = Event.objects.filter(event_id=pk_event)
@@ -220,7 +221,7 @@ def build_google_directions_url(location: Location, mode: str) -> str:
         location.address,
         location.city,
         location.state,
-        location.country,
+        location.zipcode,
     ]
 
     address = ", ".join(p for p in parts if p)
@@ -242,27 +243,46 @@ class GetTravelDirectionsView(APIView):
     def get(self, request, event_id):
         event = Event.objects.get(pk=event_id)
 
-        mode = request.GET.get("mode", TravelMode.DRIVING)
-        
-        if mode not in TravelMode.values:
-            return Response({"error": "Invalid travel mode"}, status=400)
-
         if(event.location is None):
             return Response({
                 "event_id": event.event_id,
                 "location": "Online only"
                 }, status=status.HTTP_200_OK
             )
-        
-        url = build_google_directions_url(event.location, mode)
+
+        directions = []
+
+        for mode in TravelMode:
+            directions.append({
+                "mode": mode.value,
+                "label": mode.label,
+                "url": build_google_directions_url(
+                    event.location,
+                    mode.value
+                )
+            })
 
         return Response({
             "event_id": event.event_id,
             "mode": mode,
             "label": TravelMode(mode).label,
             "url": url,
-        }, status=status.HTTP_200_OK
+            "directions": directions
+            }, status=status.HTTP_200_OK
         )
+
+
+"""
+class GetMapFrameView(APIView):
+    def(self, request, event_id):
+"""     
+
+
+
+"""
+class GetMapFrameView(APIView):
+    def(self, request, event_id):
+"""     
         
 from .services.calendar import (
     get_calendar_event_data,
