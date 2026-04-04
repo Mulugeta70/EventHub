@@ -12,13 +12,14 @@ from .api_views import (
     Update_Event_View, 
     Get_Attendees_View, 
     Get_Event_Remaining_Capacity,
-    GetTravelDirectionsView
+    GetTravelDirectionsView,
+    Save_Calendar_Event_View
 )
 
-from rest_framework_simplejwt.views import (
-    TokenObtainPairView,
-    TokenRefreshView,
-)
+#from rest_framework_simplejwt.views import (
+#    TokenObtainPairView,
+#    TokenRefreshView,
+#)
 
 """ Defines URL patterns for the events app, mapping endpoints to API views 
     for event
@@ -66,5 +67,11 @@ urlpatterns = [
     path("update/<int:pk>/", Update_Event_View.as_view(),name="update_event"),
     
     #post
-    path("get-directions/<int:event_id>/",GetTravelDirectionsView.as_view(),name="google_directions")
+    path("get-directions/<int:event_id>/",GetTravelDirectionsView.as_view(),name="google_directions"),
+    
+    # get
+    path("save-event/<int:event_id>/", Get_Calendar_Event_View.as_view(), name="save_event"),
+    
+    # get
+    path("ics/<int:event_id>/", Get_Download_ICS_View.as_view(), name="save_event_ics"),
 ]

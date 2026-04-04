@@ -1,10 +1,12 @@
 from django.urls import path
-from .api_views import RegisterView, LoginView, LogoutView, RefreshView, ProfileView
-
-from rest_framework_simplejwt.views import (
-    TokenObtainPairView,
-    TokenRefreshView,
+from .api_views import (
+    RegisterView, 
+    LoginView, 
+    LogoutView, 
+    RefreshView, 
+    ProfileView
 )
+
 
 """ Defines URL patterns for the accounts app, mapping endpoints to API views 
     for user registration, login, logout, and token refresh.

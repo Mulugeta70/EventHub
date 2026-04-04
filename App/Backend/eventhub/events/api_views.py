@@ -9,14 +9,11 @@ from rest_framework import status, generics
 from .models import Event, Ticket, Location
 from .permissions import IsOrganizer
 from .serializers import EventSerializer, TicketSerializer
-from notifications.services import send_booking_confirmation
 from django.shortcuts import get_object_or_404
 
 from django.db import IntegrityError, transaction
 from django.db.models import Q
 
-
-# Create your views here.
 
 class Create_Event_View(APIView):
     permission_classes = [IsAuthenticated, IsOrganizer]  # only allow authenticated organizers
@@ -97,6 +94,7 @@ class Get_Attendees_View(APIView):
             status=status.HTTP_200_OK,
         )
     
+from notifications.services import send_booking_confirmation
 class Register_For_Event_View(APIView):
     permission_classes = [IsAuthenticated]
 
@@ -265,3 +263,47 @@ class GetTravelDirectionsView(APIView):
             "url": url,
         }, status=status.HTTP_200_OK
         )
+        
+from .services.calendar import (
+    get_calendar_event_data,
+    generate_google_calendar_url,
+    generate_ics_content,
+    build_ics_download_url
+)
+
+class Get_Calendar_Event_View(APIView):
+    permission_classes = [IsAuthenticated, IsOrganizer]
+    
+    def get(self, request, event_id):
+        event = get_object_or_404(Event, event_id=event_id)
+        event_data = get_calendar_event_data(event)
+        
+        google_url = generate_google_calendar_url(event_data)
+        ics_url = build_ics_download_url(request, event.event_id)
+        
+        return Response({
+            "event_id": event_data["event_id"],
+            "title": event_data["title"],
+            "description": event_data["description"],
+            "start_time": event_data["start_time"],
+            "end_time": event_data["end_time"],
+            "location": event_data["location"],
+            "capacity": event_data["capacity"],
+            "google_calendar_url": google_url,
+            "ics_download_url": ics_url,
+            "calendar_ready": True
+        })
+        
+class Get_Download_ICS_View(APIView):
+    permission_classes = [IsAuthenticated, isOrganizer] 
+    
+    def get(self, request, event_id):
+        event = get_object_or_404(Event, event_id=event_id)
+        event_data = get_calendar_event_data(event)
+        
+        ics_content = generate_ics_content(event_data, event_id)
+
+        response = Response(ics_content, content_type="text/calendar")
+        response["Content-Disposition"] = f'attachment; filename="event_{event_id}.ics"'
+        
+        return response
