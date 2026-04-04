@@ -608,3 +608,82 @@
   opacity: 0.5;
   cursor: not-allowed;
 }
+
+
+/* ── Skeleton Loading — append to MyTickets.css ── */
+
+@keyframes shimmer {
+  0% { background-position: -400px 0; }
+  100% { background-position: 400px 0; }
+}
+
+.shimmer {
+  background: linear-gradient(
+    90deg,
+    rgba(255, 255, 255, 0.03) 25%,
+    rgba(255, 255, 255, 0.08) 50%,
+    rgba(255, 255, 255, 0.03) 75%
+  );
+  background-size: 800px 100%;
+  animation: shimmer 1.5s infinite ease-in-out;
+}
+
+.skeleton-ticket {
+  pointer-events: none;
+}
+
+.skeleton-line {
+  border-radius: 6px;
+}
+
+.skeleton-tag {
+  width: 80px;
+  height: 22px;
+  border-radius: 20px;
+}
+
+.skeleton-date {
+  width: 100px;
+  height: 14px;
+}
+
+.skeleton-t-title {
+  width: 65%;
+  height: 18px;
+  margin: 12px 0 8px;
+}
+
+.skeleton-t-desc {
+  width: 100%;
+  height: 13px;
+  margin-bottom: 6px;
+}
+
+.skeleton-t-desc-short {
+  width: 50%;
+  height: 13px;
+  margin-bottom: 14px;
+}
+
+.skeleton-t-meta {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+  margin-bottom: 14px;
+}
+
+.skeleton-t-meta-item {
+  height: 44px;
+  border-radius: 10px;
+}
+
+.skeleton-t-btn {
+  width: 120px;
+  height: 36px;
+  border-radius: 10px;
+}
+
+.skeleton-section-title {
+  width: 180px;
+  height: 22px;
+}

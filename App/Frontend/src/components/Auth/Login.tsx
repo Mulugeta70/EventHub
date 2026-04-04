@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { Link, useNavigate } from "react-router-dom";
+import { Link, useNavigate, useLocation } from "react-router-dom";
 import { useAuth } from "../../context/useAuth";
 import "./Auth.css";
 
@@ -8,9 +8,11 @@ function isValidEmail(email: string) {
 }
 
 export default function Login() {
-
   const { login } = useAuth();
   const nav = useNavigate();
+  const location = useLocation();
+  const isNewUser = (location.state as any)?.newUser === true;
+  
 
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
@@ -18,7 +20,6 @@ export default function Login() {
   const [loading, setLoading] = useState(false);
 
   async function onSubmit(e: React.FormEvent) {
-
     e.preventDefault();
     setFormError(null);
 
@@ -27,25 +28,22 @@ export default function Login() {
     if (!password.trim()) return setFormError("Password is required.");
 
     try {
-
       setLoading(true);
-
       const result = await login(email.trim(), password);
 
       if (!result.ok) {
         throw new Error(result.message);
       }
 
-      nav("/");
-
+      if (isNewUser) {
+        nav("/explore", { state: { showTour: true } });
+      } else {
+        nav("/");
+      }
     } catch (err: any) {
-
       setFormError(err.message || "Login failed");
-
     } finally {
-
       setLoading(false);
-
     }
   }
 
@@ -55,15 +53,20 @@ export default function Login() {
         <div className="auth-shell card">
 
           <div className="auth-left">
-            <div className="auth-badge">Welcome back</div>
-            <h1 className="auth-title">Log in to EventHub</h1>
+            <div className="auth-badge">
+              {isNewUser ? "Account created!" : "Welcome back"}
+            </div>
+            <h1 className="auth-title">
+              {isNewUser ? "Now log in to get started" : "Log in to EventHub"}
+            </h1>
             <p className="p">
-              Manage tickets, discover events, and stay organized.
+              {isNewUser
+                ? "Your account is ready. Log in to start exploring events."
+                : "Manage tickets, discover events, and stay organized."}
             </p>
           </div>
 
           <div className="auth-right">
-
             <form onSubmit={onSubmit}>
 
               <label className="label">Email</label>
@@ -76,7 +79,6 @@ export default function Login() {
               <label className="label" style={{ marginTop: 12 }}>
                 Password
               </label>
-
               <input
                 type="password"
                 className="input"
@@ -100,7 +102,6 @@ export default function Login() {
               </div>
 
             </form>
-
           </div>
 
         </div>

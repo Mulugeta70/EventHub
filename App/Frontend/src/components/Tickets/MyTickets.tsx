@@ -149,6 +149,25 @@ function EditEventModal({ event, onClose, onSaved }: EditModalProps) {
   );
 }
 
+function TicketSkeletonCard() {
+  return (
+    <div className="ticket-card skeleton-ticket">
+      <div className="ticket-top">
+        <div className="skeleton-line skeleton-tag shimmer"></div>
+        <div className="skeleton-line skeleton-date shimmer"></div>
+      </div>
+      <div className="skeleton-line skeleton-t-title shimmer"></div>
+      <div className="skeleton-line skeleton-t-desc shimmer"></div>
+      <div className="skeleton-line skeleton-t-desc-short shimmer"></div>
+      <div className="skeleton-t-meta">
+        <div className="skeleton-line skeleton-t-meta-item shimmer"></div>
+        <div className="skeleton-line skeleton-t-meta-item shimmer"></div>
+      </div>
+      <div className="skeleton-line skeleton-t-btn shimmer"></div>
+    </div>
+  );
+}
+
 export default function MyTickets() {
 
   const { currentUser } = useAuth();
@@ -274,7 +293,37 @@ export default function MyTickets() {
   if (loading) {
     return (
       <div className="tickets-page">
-        <h2>Loading tickets...</h2>
+        <div className="tickets-header">
+          <div>
+            <h2 className="page-title">My Tickets</h2>
+            <p className="page-subtitle">
+              Your registrations and organizer event management in one place.
+            </p>
+          </div>
+          <div className="role-chip">
+            Signed in as <strong>{role}</strong>
+          </div>
+        </div>
+
+        <section className="section">
+          <div className="section-top">
+            <div className="skeleton-line skeleton-section-title shimmer"></div>
+          </div>
+          <div className="tickets-grid">
+            <TicketSkeletonCard />
+            <TicketSkeletonCard />
+          </div>
+        </section>
+
+        <section className="section">
+          <div className="section-top">
+            <div className="skeleton-line skeleton-section-title shimmer"></div>
+          </div>
+          <div className="tickets-grid">
+            <TicketSkeletonCard />
+            <TicketSkeletonCard />
+          </div>
+        </section>
       </div>
     );
   }

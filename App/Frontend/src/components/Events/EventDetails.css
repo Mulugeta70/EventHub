@@ -3,7 +3,6 @@
   display: flex;
   justify-content: center;
 }
-
 .details-card {
   width: 100%;
   max-width: 720px; 
@@ -14,7 +13,6 @@
   padding: 28px;
   box-shadow: 0 15px 40px rgba(0, 0, 0, 0.4);
 }
-
 .details-card h1 {
   font-size: 24px;
   margin-bottom: 6px;
@@ -22,20 +20,17 @@
   -webkit-background-clip: text;
   -webkit-text-fill-color: transparent;
 }
-
 .details-description {
   font-size: 14px;
   margin-bottom: 18px;
   color: rgba(255, 255, 255, 0.85);
 }
-
 .details-info {
   display: grid;
   grid-template-columns: 1fr 1fr;
   gap: 10px;
   margin-bottom: 18px;
 }
-
 .details-box .value {
   font-size: 12px;
   font-weight: 600;
@@ -47,26 +42,22 @@
   background: rgba(255, 255, 255, 0.06);
   border: 1px solid rgba(255, 255, 255, 0.1);
 }
-
 .details-box .label {
   font-size: 11px;
   text-transform: uppercase;
   color: rgba(255, 255, 255, 0.6);
   margin-bottom: 3px;
 }
-
 .details-box .value {
   font-size: 13px;
   font-weight: 600;
 }
-
 .details-map {
   border-radius: 14px;
   overflow: hidden;
   margin-bottom: 16px;
   border: 1px solid rgba(255, 255, 255, 0.15);
 }
-
 .details-map iframe {
   width: 100%;
   height: 220px;
@@ -83,22 +74,18 @@
   text-decoration: none;
   transition: 0.2s ease;
 }
-
 .details-button:hover {
   transform: translateY(-2px);
   box-shadow: 0 10px 20px rgba(167, 139, 250, 0.35);
 }
-
 @media (max-width: 768px) {
   .details-info {
     grid-template-columns: 1fr;
   }
-
   .details-map iframe {
     height: 180px;
   }
 }
-
 .back-btn {
   background: none;
   border: none;
@@ -110,17 +97,98 @@
   margin-bottom: 16px;
   transition: color 0.2s;
 }
-
 .back-btn:hover {
   color: #7dd3fc;
 }
-
 .details-organizer {
   font-size: 13px;
   color: rgba(255, 255, 255, 0.5);
   margin: 0 0 16px;
 }
-
 .details-organizer strong {
   color: rgba(255, 255, 255, 0.8);
+}
+.countdown {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  padding: 10px 14px;
+  border-radius: 12px;
+  background: rgba(56, 189, 248, 0.08);
+  border: 1px solid rgba(56, 189, 248, 0.15);
+  margin-bottom: 16px;
+}
+.countdown.ended {
+  background: rgba(255, 255, 255, 0.04);
+  border-color: rgba(255, 255, 255, 0.08);
+}
+.countdown-label {
+  font-size: 12px;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: rgba(255, 255, 255, 0.5);
+}
+.countdown-time {
+  font-size: 16px;
+  font-weight: 700;
+  color: #7dd3fc;
+  font-variant-numeric: tabular-nums;
+}
+.countdown.ended .countdown-label {
+  color: rgba(255, 255, 255, 0.4);
+}
+
+/* ── Skeleton Loader ── */
+@keyframes shimmer {
+  0%   { background-position: -600px 0; }
+  100% { background-position: 600px 0; }
+}
+
+.skeleton {
+  border-radius: 10px;
+  background: linear-gradient(
+    90deg,
+    rgba(255, 255, 255, 0.05) 25%,
+    rgba(255, 255, 255, 0.10) 50%,
+    rgba(255, 255, 255, 0.05) 75%
+  );
+  background-size: 600px 100%;
+  animation: shimmer 1.6s infinite linear;
+}
+
+.skeleton-back-btn {
+  width: 120px;
+  height: 14px;
+  margin-bottom: 20px;
+}
+
+.skeleton-title {
+  width: 60%;
+  height: 28px;
+  margin-bottom: 12px;
+  border-radius: 8px;
+}
+
+.skeleton-description {
+  width: 100%;
+  height: 14px;
+  margin-bottom: 8px;
+}
+
+.skeleton-description.short {
+  width: 75%;
+  margin-bottom: 20px;
+}
+
+.skeleton-countdown {
+  width: 200px;
+  height: 40px;
+  border-radius: 12px;
+  margin-bottom: 16px;
+}
+
+.skeleton-box {
+  height: 58px;
+  border-radius: 12px;
 }
