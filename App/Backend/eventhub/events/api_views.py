@@ -4,7 +4,7 @@ from django.shortcuts import render
 from rest_framework.views import APIView
 from rest_framework.response import Response
 from rest_framework.permissions import IsAuthenticated
-from rest_framework import status, generics
+from rest_framework import status
 from rest_framework.permissions import AllowAny
 
 from .models import Event, Ticket, Location
@@ -63,6 +63,16 @@ class Get_Search_Events(APIView):
     def get(self, request):
         query = request.query_params.get("q", "")
         filters = Q(title__icontains=query) | Q(description__icontains=query) | Q(location__title__icontains=query)  
+        events = Event.objects.filter(filters).order_by("-created_at")
+        serializer = EventSerializer(events, many=True)
+        return Response(serializer.data, status=status.HTTP_200_OK)
+    
+class Get_Category_Events(APIView):
+    permission_classes = [IsAuthenticated] # allow any logged in user
+    
+    def get(self, request):
+        query = request.query_params.get("q", "")
+        filters = Q(category__icontains=query) 
         events = Event.objects.filter(filters).order_by("-created_at")
         serializer = EventSerializer(events, many=True)
         return Response(serializer.data, status=status.HTTP_200_OK)
