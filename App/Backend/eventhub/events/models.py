@@ -25,7 +25,7 @@ class Event(models.Model):
     # Arts & Creativity, Health & Wellness, Entertainment & Hobbies,
     # Outdoor & Adventure, Volunteering & Causes, Markets & Food,
     # Family & Kids, Other
-    category = models.TextField(default="Other")
+    category = models.TextField(blank=True)
     
     # new field added temporarily
     location = models.ForeignKey(

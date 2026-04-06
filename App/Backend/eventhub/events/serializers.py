@@ -39,6 +39,7 @@ class EventSerializer(serializers.ModelSerializer):
             "description",
             "datetime",
             "capacity",
+            "category",
             "organizer",
             "created_at",
             # write-only flat location fields
