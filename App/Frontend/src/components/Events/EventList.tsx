@@ -77,7 +77,23 @@ function SkeletonCard() {
   );
 }
 
-type FilterType = "all" | "this_week" | "this_month" | "online" | "in_person";
+type FilterType = "all" | "this_week" | "this_month" | "online" | "in_person" | 
+"Social" | "Education" | "Professional" | "Arts" | "Health" | "Entertainment" | 
+"Outdoor" | "Volunteering" | "Markets" | "Family" | "Other" | "AllCat";
+
+/*
+Social & Community => social
+Education & Learning => education
+Professional & Business => professional
+Arts & Creativity => arts
+Health & Wellness => health
+Entertainment & Hobbies => entertainment
+Outdoor & Adventure => outdoor
+Volunteering & Causes => volunteering
+Markets & Food => markets
+Family & Kids => family
+Other => other
+*/
 
 export default function EventList() {
   const { currentUser } = useAuth();
@@ -87,6 +103,7 @@ export default function EventList() {
   const [events, setEvents] = useState<EventItem[]>([]);
   const [tickets, setTickets] = useState<Ticket[]>([]);
   const [query, setQuery] = useState("");
+  const [category, setCategory] = useState("");
   const [loading, setLoading] = useState(true);
   const [toast, setToast] = useState<{ message: string; type: "success" | "error" } | null>(null);
   const [deletingEvent, setDeletingEvent] = useState<EventItem | null>(null);
@@ -143,6 +160,17 @@ export default function EventList() {
         );
       });
     }
+
+    if (category) {
+      list = list.filter(e => {
+        console.log("CATEGORY FILTER")
+        if (category === "AllCat") {
+          return list;
+        }
+        return e.category === category;
+      });
+    }
+
     if (activeFilter === "this_week") {
       const end = new Date(); end.setDate(end.getDate() + 7);
       list = list.filter(e => { const d = new Date(e.datetime); return d >= now && d <= end; });
@@ -273,6 +301,9 @@ export default function EventList() {
         />
       </div>
 
+      <span className="field">Time</span>
+
+      {/* Filter Buttons */}
       <div className="filters">
         <div className="filter-group">
           {[
@@ -300,6 +331,39 @@ export default function EventList() {
           </button>
         )}
       </div>
+
+      <span className="field">Category</span>
+
+      {/* Category Selector */}
+      <div className="categories">
+        <label className="field">
+          <select
+            className="custom-drop"
+            value={category}
+            onChange={(e) => {
+              console.log(e.target.value);
+              setCategory(e.target.value);
+              setActiveFilter(e.target.value as FilterType);
+            }
+            }
+          >
+            <option className="dropdown-item" value="AllCat">All Categories</option>
+            <option className="dropdown-item" value="Social">Social & Community</option>
+            <option className="dropdown-item" value="Education">Education & Learning</option>
+            <option className="dropdown-item" value="Professional">Professional & Business</option>
+            <option className="dropdown-item" value="Arts">Arts & Creativity</option>
+            <option className="dropdown-item" value="Health">Health & Wellness</option>
+            <option className="dropdown-item" value="Entertainment">Entertainment & Hobbies</option>
+            <option className="dropdown-item" value="Outdoor">Outdoor & Adventure</option>
+            <option className="dropdown-item" value="Volunteering">Volunteering & Causes</option>
+            <option className="dropdown-item" value="Markets">Markets & Food</option>
+            <option className="dropdown-item" value="Family">Family & Kids</option>
+            <option className="dropdown-item" value="Other">Other</option>
+        </select>
+        </label>
+      </div>
+
+      {/* Event Count */}
 
       <p className="event-count">
         {filtered.length} event{filtered.length !== 1 ? "s" : ""}

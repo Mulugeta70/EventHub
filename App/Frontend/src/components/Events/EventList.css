@@ -487,6 +487,47 @@
   color: rgba(255, 255, 255, 0.7);
 }
 
+.delete-modal-btn.cancel:hover {
+  background: rgba(255, 255, 255, 0.14);
+}
+
+.delete-modal-btn.confirm {
+  background: #ef4444;
+  color: #fff;
+}
+
+.delete-modal-btn.confirm:hover {
+  background: #dc2626;
+}
+
+.delete-modal-btn.confirm:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+/* Categories */
+
+.custom-drop {
+  background-color: rgba(255, 255, 255, 0.06);
+}
+
+.dropdown-item {
+  background-color: #0f172a;
+}
+
+.field {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.field span {
+  color: rgba(255, 255, 255, 0.72);
+  font-weight: 700;
+  font-size: 13px;
+}
+
+/* ── Filters & Past Events — append to EventList.css ── */
 .delete-modal-btn.cancel:hover { background: rgba(255, 255, 255, 0.14); }
 .delete-modal-btn.confirm { background: #ef4444; color: #fff; }
 .delete-modal-btn.confirm:hover { background: #dc2626; }

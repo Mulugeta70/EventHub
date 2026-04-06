@@ -5,6 +5,7 @@ from .api_views import (
     Get_All_Events, 
     Get_One_Event,
     Get_Search_Events, 
+    Get_Category_Events,
     Register_For_Event_View, 
     Get_My_Tickets, 
     Unregister_For_Event_View, 
@@ -37,7 +38,10 @@ urlpatterns = [
     
     # get
     path("search/", Get_Search_Events.as_view(), name="search_events"),
-    
+
+    # get
+    path("category/", Get_Category_Events.as_view(), name="category_events"),
+
     # post 
     path("register/<int:event_id>/", Register_For_Event_View.as_view(), name="register"),
     
