@@ -62,6 +62,7 @@
   display: grid;
   grid-template-columns: repeat(3, 1fr);
   gap: 1rem;
+  max-width: 900px;
 }
 
 @media (max-width: 900px) {
@@ -83,10 +84,11 @@
 .featured-card {
   display: flex;
   flex-direction: column;
-  padding: 1.25rem;
+  padding: 0;
   border-radius: 14px;
   background: rgba(255, 255, 255, 0.04);
   border: 1px solid rgba(255, 255, 255, 0.08);
+  overflow: hidden;
   transition: all 0.22s ease;
   text-decoration: none;
   color: inherit;
@@ -98,26 +100,37 @@
   transform: translateY(-4px);
 }
 
-.featured-date-bar {
+/* Generative banner */
+.featured-banner {
+  height: 70px;
+  position: relative;
   display: flex;
-  align-items: baseline;
-  gap: 0.35rem;
-  margin-bottom: 0.75rem;
+  align-items: flex-start;
+  justify-content: space-between;
+  padding: 10px 14px;
 }
 
-.featured-month {
-  font-size: 0.7rem;
+.featured-banner-icon {
+  font-size: 20px;
+  filter: drop-shadow(0 1px 3px rgba(0, 0, 0, 0.4));
+}
+
+.featured-banner-date {
+  font-size: 12px;
   font-weight: 600;
-  text-transform: uppercase;
-  letter-spacing: 0.06em;
-  color: #7dd3fc;
+  background: rgba(0, 0, 0, 0.45);
+  backdrop-filter: blur(6px);
+  padding: 4px 10px;
+  border-radius: 999px;
+  color: #fff;
 }
 
-.featured-day {
-  font-size: 1.6rem;
-  font-weight: 700;
-  line-height: 1;
-  color: #fff;
+/* Card body */
+.featured-body {
+  padding: 14px 18px 16px;
+  display: flex;
+  flex-direction: column;
+  flex: 1;
 }
 
 .featured-name {
