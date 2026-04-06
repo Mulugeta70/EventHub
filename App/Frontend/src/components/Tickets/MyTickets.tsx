@@ -168,12 +168,15 @@ function TicketSkeletonCard() {
   );
 }
 
+// Ticket now includes nested event_detail from the backend
+type TicketWithEvent = Ticket & { event_detail: EventItem };
+
 export default function MyTickets() {
 
   const { currentUser } = useAuth();
 
-  const [tickets, setTickets] = useState<Ticket[]>([]);
-  const [events, setEvents] = useState<EventItem[]>([]);
+  const [tickets, setTickets] = useState<TicketWithEvent[]>([]);
+  const [createdEvents, setCreatedEvents] = useState<EventItem[]>([]);
   const [loading, setLoading] = useState(true);
   const [editingEvent, setEditingEvent] = useState<EventItem | null>(null);
   const [expandedEventId, setExpandedEventId] = useState<string | null>(null);
@@ -187,63 +190,45 @@ export default function MyTickets() {
   }, []);
 
   async function loadData() {
-
     try {
-
+      // tickets now contain nested event_detail — no need to cross-reference
       const ticketsRes = await request("/event/my-tickets/");
-      const eventsRes = await request("/event/my/");
-
       const ticketsData = await ticketsRes.json();
-      const eventsData = await eventsRes.json();
-
       setTickets(ticketsData);
-      setEvents(eventsData);
 
+      // only fetch created events if organizer
+      if (currentUser?.user_type === "organizer") {
+        const eventsRes = await request("/event/created/");
+        const eventsData = await eventsRes.json();
+        setCreatedEvents(eventsData);
+      }
     } catch (error) {
-
-      console.error("Failed to load tickets", error);
-
+      console.error("Failed to load data", error);
     } finally {
-
       setLoading(false);
-
     }
   }
 
   async function cancelTicket(eventId: string) {
-
     try {
-
-      await request(`/event/unregister/${eventId}/`, {
-        method: "POST",
-      });
-
+      await request(`/event/unregister/${eventId}/`, { method: "POST" });
       setTickets(prev => prev.filter(t => String(t.event) !== String(eventId)));
-
     } catch (error) {
-
       console.error("Failed to cancel ticket", error);
       alert("Could not cancel ticket.");
-
     }
   }
 
   async function confirmDelete() {
     if (!deletingEvent) return;
     setDeleteLoading(true);
-
     try {
-      const res = await request(`/event/delete/${deletingEvent.id}/`, {
-        method: "DELETE",
-      });
-
+      const res = await request(`/event/delete/${deletingEvent.id}/`, { method: "DELETE" });
       if (!res.ok) {
         const data = await res.json().catch(() => null);
         throw new Error(data?.detail || "Failed to delete event");
       }
-
-      setEvents(prev => prev.filter(e => String(e.id) !== String(deletingEvent.id)));
-
+      setCreatedEvents(prev => prev.filter(e => String(e.id) !== String(deletingEvent.id)));
     } catch (error: any) {
       console.error("Failed to delete event", error);
       alert(error.message || "Could not delete event.");
@@ -258,7 +243,6 @@ export default function MyTickets() {
       setExpandedEventId(null);
       return;
     }
-
     setExpandedEventId(eventId);
     if (attendeesMap[eventId]) return;
     setLoadingAttendees(eventId);
@@ -275,20 +259,14 @@ export default function MyTickets() {
     }
   }
 
-  if (!currentUser) {
-    return null;
-  }
+  if (!currentUser) return null;
 
   const role = currentUser.user_type;
 
-  const createdEvents =
-    role === "organizer"
-      ? events.filter(e => e.organizer_id === currentUser.id)
-      : [];
-
-  const registeredEvents = tickets.map(ticket =>
-    events.find(e => String(e.id) === String(ticket.event))
-  ).filter(Boolean) as EventItem[];
+  // registeredEvents now comes directly from ticket.event_detail
+  const registeredEvents = tickets
+    .map(t => t.event_detail)
+    .filter(Boolean) as EventItem[];
 
   if (loading) {
     return (
@@ -300,11 +278,8 @@ export default function MyTickets() {
               Your registrations and organizer event management in one place.
             </p>
           </div>
-          <div className="role-chip">
-            Signed in as <strong>{role}</strong>
-          </div>
+          <div className="role-chip">Signed in as <strong>{role}</strong></div>
         </div>
-
         <section className="section">
           <div className="section-top">
             <div className="skeleton-line skeleton-section-title shimmer"></div>
@@ -314,7 +289,6 @@ export default function MyTickets() {
             <TicketSkeletonCard />
           </div>
         </section>
-
         <section className="section">
           <div className="section-top">
             <div className="skeleton-line skeleton-section-title shimmer"></div>
@@ -339,7 +313,6 @@ export default function MyTickets() {
         />
       )}
 
-      {/* Delete Confirmation Modal */}
       {deletingEvent && (
         <div className="delete-overlay" onClick={() => setDeletingEvent(null)}>
           <div className="delete-modal" onClick={(e) => e.stopPropagation()}>
@@ -358,17 +331,8 @@ export default function MyTickets() {
               Are you sure you want to delete <strong>"{deletingEvent.title}"</strong>? All attendee registrations will be permanently removed.
             </p>
             <div className="delete-modal-actions">
-              <button
-                className="delete-modal-btn cancel"
-                onClick={() => setDeletingEvent(null)}
-              >
-                Cancel
-              </button>
-              <button
-                className="delete-modal-btn confirm"
-                onClick={confirmDelete}
-                disabled={deleteLoading}
-              >
+              <button className="delete-modal-btn cancel" onClick={() => setDeletingEvent(null)}>Cancel</button>
+              <button className="delete-modal-btn confirm" onClick={confirmDelete} disabled={deleteLoading}>
                 {deleteLoading ? "Deleting..." : "Delete Event"}
               </button>
             </div>
@@ -383,15 +347,12 @@ export default function MyTickets() {
             Your registrations and organizer event management in one place.
           </p>
         </div>
-
-        <div className="role-chip">
-          Signed in as <strong>{role}</strong>
-        </div>
+        <div className="role-chip">Signed in as <strong>{role}</strong></div>
       </div>
 
+      {/* ── Organizer: Created Events ── */}
       {role === "organizer" && (
         <section className="section">
-
           <div className="section-top">
             <h3>My Created Events</h3>
             <span className="count">{createdEvents.length}</span>
@@ -404,16 +365,13 @@ export default function MyTickets() {
             </div>
           ) : (
             <div className="tickets-grid">
-
               {createdEvents.map(event => {
-
                 const isExpanded = expandedEventId === String(event.id);
                 const attendees = attendeesMap[String(event.id)];
                 const isLoadingThis = loadingAttendees === String(event.id);
 
                 return (
                   <div className="ticket-card" key={event.id}>
-
                     <div className="ticket-top">
                       <span className="tag organizer">Organizer</span>
                       <span className="date">{event.datetime}</span>
@@ -422,22 +380,14 @@ export default function MyTickets() {
                     <div className="title-row">
                       <h4 className="title">{event.title}</h4>
                       <div className="title-actions">
-                        <button
-                          className="edit-btn"
-                          title="Edit event"
-                          onClick={() => setEditingEvent(event)}
-                        >
+                        <button className="edit-btn" title="Edit event" onClick={() => setEditingEvent(event)}>
                           <svg width="16" height="16" viewBox="0 0 24 24" fill="none"
                             stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
                             <path d="M17 3a2.85 2.85 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5Z" />
                             <path d="m15 5 4 4" />
                           </svg>
                         </button>
-                        <button
-                          className="delete-btn"
-                          title="Delete event"
-                          onClick={() => setDeletingEvent(event)}
-                        >
+                        <button className="delete-btn" title="Delete event" onClick={() => setDeletingEvent(event)}>
                           <svg width="16" height="16" viewBox="0 0 24 24" fill="none"
                             stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
                             <path d="M3 6h18" />
@@ -451,24 +401,17 @@ export default function MyTickets() {
                     <p className="desc">{event.description}</p>
 
                     <div className="meta">
-
                       <div>
                         <span className="meta-label">Location</span>
                         <span className="meta-value">{formatLocation(event.location_detail) || "TBD"}</span>
                       </div>
-
                       <div>
                         <span className="meta-label">Capacity</span>
                         <span className="meta-value">{event.capacity}</span>
                       </div>
-
                     </div>
 
-              
-                    <button
-                      className="attendees-toggle"
-                      onClick={() => toggleAttendees(String(event.id))}
-                    >
+                    <button className="attendees-toggle" onClick={() => toggleAttendees(String(event.id))}>
                       <svg width="14" height="14" viewBox="0 0 24 24" fill="none"
                         stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
                         <path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2" />
@@ -489,7 +432,6 @@ export default function MyTickets() {
                       </svg>
                     </button>
 
-                    
                     {isExpanded && (
                       <div className="attendees-section">
                         {isLoadingThis ? (
@@ -516,81 +458,58 @@ export default function MyTickets() {
                         )}
                       </div>
                     )}
-
                   </div>
                 );
               })}
-
             </div>
           )}
-
         </section>
       )}
 
+      {/* ── Registered Events (all users) ── */}
       <section className="section">
-
         <div className="section-top">
           <h3>My Registered Events</h3>
           <span className="count">{registeredEvents.length}</span>
         </div>
 
         {registeredEvents.length === 0 ? (
-
           <div className="empty">
             <h4>No tickets yet</h4>
             <p>Go to Explore and register for an event.</p>
           </div>
-
         ) : (
-
           <div className="tickets-grid">
-
             {registeredEvents.map(event => (
-
               <div className="ticket-card" key={event.id}>
-
                 <div className="ticket-top">
                   <span className="tag ticket">Ticket</span>
                   <span className="date">{event.datetime}</span>
                 </div>
 
                 <h4 className="title">{event.title}</h4>
-
                 <p className="desc">{event.description}</p>
 
                 <div className="meta">
-
                   <div>
                     <span className="meta-label">Location</span>
                     <span className="meta-value">{formatLocation(event.location_detail) || "TBD"}</span>
                   </div>
-
                   <div>
                     <span className="meta-label">Status</span>
                     <span className="meta-value">Registered</span>
                   </div>
-
                 </div>
 
                 <div className="ticket-footer">
-
-                  <button
-                    className="btn secondary"
-                    onClick={() => cancelTicket(String(event.id))}
-                  >
+                  <button className="btn secondary" onClick={() => cancelTicket(String(event.id))}>
                     Cancel Ticket
                   </button>
-
                 </div>
-
               </div>
-
             ))}
-
           </div>
-
         )}
-
       </section>
 
     </div>

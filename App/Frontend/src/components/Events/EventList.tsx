@@ -1,8 +1,9 @@
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { Link, useNavigate, useLocation } from "react-router-dom";
 import { useAuth } from "../../context/useAuth";
 import type { EventItem, Ticket } from "../../types/types";
 import { request } from "../../api/api";
+import { titleToHash, titleToBannerSvg, titleToIcon } from "../Utils/generativeBanner";
 import "./EventList.css";
 import Tour from "../Tour/Tour";
 
@@ -14,31 +15,44 @@ function formatLocation(loc: EventItem["location_detail"]): string {
   return parts.join(", ");
 }
 
-/** Generate a unique gradient from event title */
-function titleToGradient(title: string): string {
-  let hash = 0;
-  for (let i = 0; i < title.length; i++) {
-    hash = title.charCodeAt(i) + ((hash << 5) - hash);
-  }
-  const h1 = Math.abs(hash) % 360;
-  const h2 = (h1 + 40 + (Math.abs(hash >> 8) % 60)) % 360;
-  return `linear-gradient(135deg, hsl(${h1}, 70%, 25%), hsl(${h2}, 60%, 18%))`;
-}
+function AnimatedCount({ value }: { value: number }) {
+  const [display, setDisplay] = useState(value);
+  const [direction, setDirection] = useState<"up" | "down" | null>(null);
+  const prevRef = useRef(value);
+  const frameRef = useRef<ReturnType<typeof setTimeout> | null>(null);
 
-/** Get an emoji icon based on event title keywords */
-function titleToIcon(title: string): string {
-  const t = title.toLowerCase();
-  if (t.includes("network")) return "🤝";
-  if (t.includes("ai") || t.includes("tech") || t.includes("hack")) return "💻";
-  if (t.includes("music") || t.includes("concert")) return "🎵";
-  if (t.includes("sport") || t.includes("game") || t.includes("play")) return "🏆";
-  if (t.includes("food") || t.includes("cook") || t.includes("dinner")) return "🍽️";
-  if (t.includes("art") || t.includes("design") || t.includes("creative")) return "🎨";
-  if (t.includes("birthday") || t.includes("party") || t.includes("celebration")) return "🎉";
-  if (t.includes("workshop") || t.includes("class") || t.includes("learn")) return "📚";
-  if (t.includes("meeting") || t.includes("conference")) return "📋";
-  if (t.includes("cyber") || t.includes("security")) return "🔒";
-  return "📅";
+  useEffect(() => {
+    if (value === prevRef.current) return;
+    const dir = value < prevRef.current ? "down" : "up";
+    setDirection(dir);
+    const start = prevRef.current;
+    const end = value;
+    const steps = Math.min(Math.abs(end - start), 8);
+    const stepTime = 400 / steps;
+    let step = 0;
+
+    function tick() {
+      step++;
+      setDisplay(start + Math.round((end - start) * (step / steps)));
+      if (step < steps) {
+        frameRef.current = setTimeout(tick, stepTime);
+      } else {
+        setDisplay(end);
+        setTimeout(() => setDirection(null), 300);
+      }
+    }
+
+    if (frameRef.current) clearTimeout(frameRef.current);
+    frameRef.current = setTimeout(tick, stepTime);
+    prevRef.current = value;
+    return () => { if (frameRef.current) clearTimeout(frameRef.current); };
+  }, [value]);
+
+  return (
+    <span className={`animated-count ${direction ? `count-${direction}` : ""}`}>
+      {display}
+    </span>
+  );
 }
 
 function SkeletonCard() {
@@ -95,6 +109,7 @@ export default function EventList() {
   const [deletingEvent, setDeletingEvent] = useState<EventItem | null>(null);
   const [deleteLoading, setDeleteLoading] = useState(false);
   const [activeFilter, setActiveFilter] = useState<FilterType>("all");
+  const [showPast, setShowPast] = useState(false);
   const [showTour, setShowTour] = useState(
     (location.state as any)?.showTour === true
   );
@@ -107,18 +122,12 @@ export default function EventList() {
   async function loadEvents() {
     try {
       const res = await request("event/all/");
-      if (!res.ok) {
-        throw new Error("Failed to load events");
-      }
+      if (!res.ok) throw new Error("Failed to load events");
       const data = await res.json();
       setEvents(data);
-
       if (currentUser) {
         const ticketsRes = await request("/event/my-tickets/");
-        if (ticketsRes.ok) {
-          const ticketsData = await ticketsRes.json();
-          setTickets(ticketsData);
-        }
+        if (ticketsRes.ok) setTickets(await ticketsRes.json());
       } else {
         setTickets([]);
       }
@@ -129,9 +138,7 @@ export default function EventList() {
     }
   }
 
-  useEffect(() => {
-    loadEvents();
-  }, [currentUser]);
+  useEffect(() => { loadEvents(); }, [currentUser]);
 
   const registeredEventIds = useMemo(() => {
     return new Set(tickets.map(t => String(t.event)));
@@ -141,7 +148,7 @@ export default function EventList() {
 
   const filtered = useMemo(() => {
     let list = events;
-
+    if (!showPast) list = list.filter(e => new Date(e.datetime) >= now);
     const q = query.trim().toLowerCase();
     if (q) {
       list = list.filter((e) => {
@@ -165,54 +172,34 @@ export default function EventList() {
     }
 
     if (activeFilter === "this_week") {
-      const weekFromNow = new Date();
-      weekFromNow.setDate(weekFromNow.getDate() + 7);
-      list = list.filter(e => {
-        const d = new Date(e.datetime);
-        return d >= now && d <= weekFromNow;
-      });
+      const end = new Date(); end.setDate(end.getDate() + 7);
+      list = list.filter(e => { const d = new Date(e.datetime); return d >= now && d <= end; });
     } else if (activeFilter === "this_month") {
-      const monthFromNow = new Date();
-      monthFromNow.setMonth(monthFromNow.getMonth() + 1);
-      list = list.filter(e => {
-        const d = new Date(e.datetime);
-        return d >= now && d <= monthFromNow;
-      });
+      const end = new Date(); end.setMonth(end.getMonth() + 1);
+      list = list.filter(e => { const d = new Date(e.datetime); return d >= now && d <= end; });
     } else if (activeFilter === "online") {
-      list = list.filter(e =>
-        !e.location_detail || e.location_detail.title.toLowerCase() === "online"
-      );
+      list = list.filter(e => !e.location_detail || e.location_detail.title.toLowerCase() === "online");
     } else if (activeFilter === "in_person") {
-      list = list.filter(e =>
-        e.location_detail && e.location_detail.title.toLowerCase() !== "online"
-      );
+      list = list.filter(e => e.location_detail && e.location_detail.title.toLowerCase() !== "online");
     }
-
     return list;
-  }, [events, query, activeFilter]);
+  }, [events, query, activeFilter, showPast]);
+
+  const pastCount = useMemo(() => events.filter(e => new Date(e.datetime) < now).length, [events]);
 
   async function register(eventId: string) {
-    if (!currentUser) {
-      navigate("/login");
-      return;
-    }
+    if (!currentUser) { navigate("/login"); return; }
     try {
       const res = await request(`event/register/${eventId}/`, {
         method: "POST",
-        headers: {
-          "Content-Type": "application/json"
-        },
-        body: JSON.stringify({
-          event_id: eventId
-        })
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ event_id: eventId })
       });
       if (!res.ok) {
         const data = await res.json().catch(() => null);
-        if (res.status === 409) {
-          showToast(data?.detail || "You are already registered for this event.", "error");
-        } else {
-          showToast("Registration failed", "error");
-        }
+        showToast(res.status === 409
+          ? data?.detail || "You are already registered for this event."
+          : "Registration failed", "error");
         return;
       }
       showToast("Successfully registered!");
@@ -225,13 +212,8 @@ export default function EventList() {
 
   async function unregister(eventId: string) {
     try {
-      const res = await request(`/event/unregister/${eventId}/`, {
-        method: "POST",
-      });
-      if (!res.ok) {
-        showToast("Failed to unregister", "error");
-        return;
-      }
+      const res = await request(`/event/unregister/${eventId}/`, { method: "POST" });
+      if (!res.ok) { showToast("Failed to unregister", "error"); return; }
       showToast("Successfully unregistered!");
       loadEvents();
     } catch (err) {
@@ -243,21 +225,15 @@ export default function EventList() {
   async function confirmDelete() {
     if (!deletingEvent) return;
     setDeleteLoading(true);
-
     try {
-      const res = await request(`/event/delete/${deletingEvent.id}/`, {
-        method: "DELETE",
-      });
-
+      const res = await request(`/event/delete/${deletingEvent.id}/`, { method: "DELETE" });
       if (!res.ok) {
         const data = await res.json().catch(() => null);
         throw new Error(data?.detail || "Failed to delete event");
       }
-
       setEvents(prev => prev.filter(e => String(e.id) !== String(deletingEvent.id)));
       showToast("Event deleted successfully!");
     } catch (error: any) {
-      console.error("Failed to delete event", error);
       showToast(error.message || "Could not delete event.", "error");
     } finally {
       setDeleteLoading(false);
@@ -273,10 +249,7 @@ export default function EventList() {
           <div className="skeleton-line skeleton-search shimmer"></div>
         </div>
         <div className="grid">
-          <SkeletonCard />
-          <SkeletonCard />
-          <SkeletonCard />
-          <SkeletonCard />
+          <SkeletonCard /><SkeletonCard /><SkeletonCard /><SkeletonCard />
         </div>
       </div>
     );
@@ -284,7 +257,6 @@ export default function EventList() {
 
   return (
     <div className="event-page">
-
       {showTour && <Tour onComplete={() => setShowTour(false)} />}
 
       {toast && (
@@ -294,18 +266,15 @@ export default function EventList() {
         </div>
       )}
 
-      {/* Delete Confirmation Modal */}
       {deletingEvent && (
         <div className="delete-overlay" onClick={() => setDeletingEvent(null)}>
           <div className="delete-modal" onClick={(e) => e.stopPropagation()}>
             <div className="delete-modal-icon">
               <svg width="28" height="28" viewBox="0 0 24 24" fill="none"
                 stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round">
-                <path d="M3 6h18" />
-                <path d="M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6" />
+                <path d="M3 6h18" /><path d="M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6" />
                 <path d="M8 6V4c0-1 1-2 2-2h4c1 0 2 1 2 2v2" />
-                <line x1="10" y1="11" x2="10" y2="17" />
-                <line x1="14" y1="11" x2="14" y2="17" />
+                <line x1="10" y1="11" x2="10" y2="17" /><line x1="14" y1="11" x2="14" y2="17" />
               </svg>
             </div>
             <h3 className="delete-modal-title">Delete Event</h3>
@@ -313,17 +282,8 @@ export default function EventList() {
               Are you sure you want to delete <strong>"{deletingEvent.title}"</strong>? All attendee registrations will be permanently removed.
             </p>
             <div className="delete-modal-actions">
-              <button
-                className="delete-modal-btn cancel"
-                onClick={() => setDeletingEvent(null)}
-              >
-                Cancel
-              </button>
-              <button
-                className="delete-modal-btn confirm"
-                onClick={confirmDelete}
-                disabled={deleteLoading}
-              >
+              <button className="delete-modal-btn cancel" onClick={() => setDeletingEvent(null)}>Cancel</button>
+              <button className="delete-modal-btn confirm" onClick={confirmDelete} disabled={deleteLoading}>
                 {deleteLoading ? "Deleting..." : "Delete Event"}
               </button>
             </div>
@@ -362,22 +322,15 @@ export default function EventList() {
             </button>
           ))}
         </div>
+        {pastCount > 0 && (
+          <button
+            className={`filter-btn past-toggle ${showPast ? "active" : ""}`}
+            onClick={() => setShowPast(prev => !prev)}
+          >
+            {showPast ? "Hide Past Events" : `Past Events (${pastCount})`}
+          </button>
+        )}
       </div>
-
-
-        {/*
-        Social & Community => Social
-        Education & Learning => Education
-        Professional & Business => Professional
-        Arts & Creativity => Arts
-        Health & Wellness => Health
-        Entertainment & Hobbies => Entertainment
-        Outdoor & Adventure => Outdoor
-        Volunteering & Causes => Volunteering
-        Markets & Food => Markets
-        Family & Kids => Family
-        Other => Other
-        */}
 
       <span className="field">Category</span>
 
@@ -411,32 +364,77 @@ export default function EventList() {
       </div>
 
       {/* Event Count */}
+
       <p className="event-count">
         {filtered.length} event{filtered.length !== 1 ? "s" : ""}
+        {showPast && pastCount > 0 && (
+          <span className="event-count-past"> · including {pastCount} past</span>
+        )}
       </p>
 
       <div className="grid">
         {filtered.length === 0 ? (
           <div className="empty-events">
-            <h3>No events found</h3>
-            <p>Check back soon or try a different filter.</p>
+            <div className="empty-illustration">
+              <svg width="120" height="100" viewBox="0 0 120 100" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true" style={{ pointerEvents: "none" }}>
+                <rect x="15" y="20" width="90" height="70" rx="10" fill="rgba(129,140,248,0.08)" stroke="rgba(129,140,248,0.2)" strokeWidth="1.5"/>
+                <rect x="15" y="20" width="90" height="22" rx="10" fill="rgba(129,140,248,0.15)"/>
+                <rect x="15" y="32" width="90" height="10" fill="rgba(129,140,248,0.15)"/>
+                <circle cx="38" cy="20" r="5" fill="rgba(15,20,40,1)" stroke="rgba(129,140,248,0.35)" strokeWidth="1.5"/>
+                <circle cx="82" cy="20" r="5" fill="rgba(15,20,40,1)" stroke="rgba(129,140,248,0.35)" strokeWidth="1.5"/>
+                <circle cx="28" cy="58" r="3" fill="rgba(255,255,255,0.07)"/>
+                <circle cx="39" cy="58" r="3" fill="rgba(255,255,255,0.07)"/>
+                <circle cx="50" cy="58" r="3" fill="rgba(255,255,255,0.07)"/>
+                <circle cx="61" cy="58" r="3" fill="rgba(255,255,255,0.07)"/>
+                <circle cx="28" cy="72" r="3" fill="rgba(255,255,255,0.07)"/>
+                <circle cx="39" cy="72" r="3" fill="rgba(255,255,255,0.07)"/>
+                <circle cx="50" cy="72" r="3" fill="rgba(255,255,255,0.07)"/>
+                <circle cx="61" cy="72" r="3" fill="rgba(255,255,255,0.07)"/>
+                <circle cx="86" cy="68" r="14" fill="rgba(15,20,40,0.9)" stroke="rgba(56,189,248,0.3)" strokeWidth="1.5"/>
+                <circle cx="86" cy="68" r="8" fill="none" stroke="rgba(56,189,248,0.5)" strokeWidth="1.5"/>
+                <line x1="92" y1="74" x2="98" y2="80" stroke="rgba(56,189,248,0.5)" strokeWidth="2" strokeLinecap="round"/>
+              </svg>
+            </div>
+            {query ? (
+              <>
+                <h3 className="empty-title">No results found</h3>
+                <p className="empty-subtitle">We couldn't find any events matching <strong className="empty-query">"{query}"</strong></p>
+              </>
+            ) : (
+              <>
+                <h3 className="empty-title">No events here</h3>
+                <p className="empty-subtitle">Try a different filter or check back soon</p>
+              </>
+            )}
           </div>
         ) : (
-          filtered.map((event) => {
+          filtered.map((event, index) => {
             const locationStr = formatLocation(event.location_detail);
             const isRegistered = registeredEventIds.has(String(event.id));
             const seatsLeft = event.remaining_capacity ?? event.capacity;
             const isFull = seatsLeft <= 0;
             const isOwner = currentUser && String(currentUser.id) === String(event.organizer_id);
             const isPast = new Date(event.datetime) < now;
+            const hash = titleToHash(event.title);
+            const glowHue = hash % 360;
+            const bannerSvg = titleToBannerSvg(event.title);
 
             return (
-              <div key={event.id} className="event-card">
-
-                {/* Gradient Banner */}
+              <div
+                key={event.id}
+                className={`event-card ${isPast ? "event-card-past" : ""} ${isRegistered ? "event-card-registered" : ""}`}
+                style={{
+                  ["--glow-color" as any]: `hsla(${glowHue}, 70%, 55%, 0.18)`,
+                  animationDelay: `${index * 60}ms`,
+                }}
+              >
                 <div
                   className="event-banner"
-                  style={{ background: titleToGradient(event.title) }}
+                  style={{
+                    backgroundImage: `url("${bannerSvg}")`,
+                    backgroundSize: "cover",
+                    backgroundPosition: "center",
+                  }}
                 >
                   <span className="event-banner-icon">{titleToIcon(event.title)}</span>
                   <span className="event-banner-date">
@@ -446,13 +444,12 @@ export default function EventList() {
 
                 <div className="event-body">
                   <div className="event-top">
-                    <span className={`badge ${isFull ? "badge-full" : ""}`}>
-                      {isPast ? "Ended" : isFull ? "Full" : `${seatsLeft} seats left`}
+                    <span className={`badge ${isPast ? "badge-past" : isFull ? "badge-full" : ""}`}>
+                      {isPast ? "Ended" : isFull ? "Full" : (
+                        <><AnimatedCount value={seatsLeft} />&nbsp;seats left</>
+                      )}
                     </span>
                     <div className="event-top-right">
-                      <span>
-                        {new Date(event.datetime).toLocaleDateString()}
-                      </span>
                       {isOwner && !isPast && (
                         <button
                           className="delete-btn-explore"
@@ -461,8 +458,7 @@ export default function EventList() {
                         >
                           <svg width="12" height="12" viewBox="0 0 24 24" fill="none"
                             stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-                            <path d="M3 6h18" />
-                            <path d="M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6" />
+                            <path d="M3 6h18" /><path d="M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6" />
                             <path d="M8 6V4c0-1 1-2 2-2h4c1 0 2 1 2 2v2" />
                           </svg>
                           Delete
@@ -470,16 +466,15 @@ export default function EventList() {
                       )}
                     </div>
                   </div>
+
                   <h3 className="event-title">{event.title}</h3>
                   <p className="event-desc">{event.description}</p>
+
                   <div className="meta">
-                    <div>
-                      <strong>Location:</strong> {locationStr || "TBD"}
-                    </div>
-                    <div>
-                      <strong>Capacity:</strong> {event.capacity}
-                    </div>
+                    <div><strong>Location:</strong> {locationStr || "TBD"}</div>
+                    <div><strong>Capacity:</strong> {event.capacity}</div>
                   </div>
+
                   <div className="event-actions">
                     {isPast ? (
                       <span className="event-ended-text">This event has ended</span>
@@ -490,11 +485,10 @@ export default function EventList() {
                       >
                         Register
                       </button>
+                    ) : isOwner ? (
+                      <span className="event-ended-text">Your event</span>
                     ) : isRegistered ? (
-                      <button
-                        className="btn-action secondary"
-                        onClick={() => unregister(String(event.id))}
-                      >
+                      <button className="btn-action secondary" onClick={() => unregister(String(event.id))}>
                         Unregister
                       </button>
                     ) : (
@@ -506,10 +500,7 @@ export default function EventList() {
                         {isFull ? "Event Full" : "Register"}
                       </button>
                     )}
-                    <Link
-                      to={`/event/${event.id}`}
-                      className="btn-action secondary"
-                    >
+                    <Link to={`/event/${event.id}`} className="btn-action secondary">
                       View Details
                     </Link>
                   </div>
