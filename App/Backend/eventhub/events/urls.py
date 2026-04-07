@@ -16,7 +16,8 @@ from .api_views import (
     Get_Event_Remaining_Capacity,
     GetTravelDirectionsView,
     Get_Calendar_Event_View,
-    Get_Download_ICS_View
+    Get_Download_ICS_View,
+    ReportEventAPIView
 )
 
 """ Defines URL patterns for the events app, mapping endpoints to API views 
@@ -76,6 +77,7 @@ urlpatterns = [
     # get
     path("<int:event_id>/ics/", Get_Download_ICS_View.as_view(), name="save_event_ics"),
     
-    
+    path("report/<int:id>/", ReportEventAPIView.as_view(), name="report-event"),
+
 
 ]

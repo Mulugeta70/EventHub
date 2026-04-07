@@ -8,7 +8,7 @@ from django.contrib import admin
 from django.contrib.auth.admin import UserAdmin as BaseUserAdmin
 
 from .models import Organizer, User
-from events.models import Event, Ticket
+from events.models import Event, Ticket, EventReport
 
 
 @admin.register(User)
@@ -108,3 +108,51 @@ class TicketAdmin(admin.ModelAdmin):
 	# List view configuration
 	ordering = ("ticket_id",)
 	list_display = ("ticket_id", "created_at", "event_id", "user_id")
+
+from django.contrib import messages
+from django.utils.html import format_html
+
+@admin.action(description="Delete selected reported events")
+def delete_reported_events(modeladmin, request, queryset):
+	deleted_count = 0
+
+	for report in queryset.select_related("event"):
+		if report.event:
+			report.event.delete()
+			deleted_count += 1
+
+	modeladmin.message_user(
+		request,
+		f"{deleted_count} reported event(s) deleted.",
+		level=messages.SUCCESS,
+	)
+ 
+@admin.register(EventReport)
+class EventReportAdmin(admin.ModelAdmin):
+	model = EventReport
+
+	ordering = ("-created_at",)
+	list_display = ("report_id", "event_link", "user", "reason", "short_details", "created_at")
+	list_filter = ("reason", "created_at")
+	search_fields = ("event__title", "user__email", "details")
+	readonly_fields = ("created_at",)
+	fields = ("event", "user", "reason", "details", "created_at")
+	actions = [delete_reported_events]
+
+	def event_link(self, obj):
+		if obj.event:
+			return format_html(
+				'<a href="/admin/events/event/{}/change/">{}</a>',
+				obj.event.event_id,
+				obj.event.title,
+			)
+		return "-"
+
+	event_link.short_description = "Event"
+
+	def short_details(self, obj):
+		if not obj.details:
+			return "-"
+		return obj.details[:60] + ("..." if len(obj.details) > 60 else "")
+
+	short_details.short_description = "Details"

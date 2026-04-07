@@ -7,9 +7,9 @@ from rest_framework.permissions import IsAuthenticated
 from rest_framework import status
 from rest_framework.permissions import AllowAny
 
-from .models import Event, Ticket, Location
+from .models import Event, Ticket, Location, EventReport
 from .permissions import IsOrganizer
-from .serializers import EventSerializer, TicketSerializer
+from .serializers import EventSerializer, TicketSerializer, EventReportSerializer
 from django.shortcuts import get_object_or_404
 
 from django.db import IntegrityError, transaction
@@ -340,3 +340,26 @@ class Get_Download_ICS_View(APIView):
         response["Content-Disposition"] = f'attachment; filename="event_{event_id}.ics"'
         
         return response
+
+class ReportEventAPIView(APIView):
+    permission_classes = [IsAuthenticated]
+
+    def post(self, request, id):
+        event = get_object_or_404(Event, event_id=id)
+
+        serializer = EventReportSerializer(data=request.data)
+        serializer.is_valid(raise_exception=True)
+
+        if EventReport.objects.filter(user=request.user, event=event).exists():
+            return Response(
+                {"detail": "You have already reported this event."},
+                status=status.HTTP_400_BAD_REQUEST,
+            )
+
+        serializer.save(user=request.user, event=event)
+
+        return Response(
+            {"detail": "Event reported successfully."},
+            status=status.HTTP_201_CREATED,
+        )
+    
