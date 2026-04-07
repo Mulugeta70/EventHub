@@ -1,5 +1,5 @@
 import { useEffect } from "react";
-import { Routes, Route, Navigate, useLocation } from "react-router-dom";
+import { Routes, Route, Navigate, useLocation, matchPath } from "react-router-dom";
 import { useAuth } from "./context/useAuth";
 import Navbar from "./components/Navbar/Navbar";
 import Footer from "./components/Footer/Footer";
@@ -14,6 +14,7 @@ import Profile from "./components/Pages/Profile";
 import About from "./components/Pages/About";
 import Terms from "./components/Pages/Terms";
 import Privacy from "./components/Pages/Privacy";
+import Notfound from "./components/Pages/Notfound";
 import "./App.css";
 
 function ScrollToTop() {
@@ -24,22 +25,37 @@ function ScrollToTop() {
   return null;
 }
 
+const knownRoutes = [
+  "/",
+  "/explore",
+  "/event/:id",
+  "/login",
+  "/register",
+  "/create",
+  "/tickets",
+  "/profile",
+  "/about",
+  "/terms",
+  "/privacy",
+];
+
 export default function App() {
   const { currentUser } = useAuth();
+  const location = useLocation();
+
+  const isKnownRoute = knownRoutes.some(r => matchPath(r, location.pathname));
+
   return (
     <div className="app-layout">
-      <Navbar />
+      {isKnownRoute && <Navbar />}
       <ScrollToTop />
-      <main className="app-main">
+      <main className={isKnownRoute ? "app-main" : ""}>
         <Routes>
           <Route path="/" element={<Home />} />
           <Route path="/explore" element={<EventList />} />
           <Route path="/event/:id" element={<EventDetails />} />
-          {/* <Route path="/login" element={!currentUser ? <Login /> : <Navigate to="/explore" />}/>
-          <Route path="/register" element={!currentUser ? <Register /> : <Navigate to="/explore" />}/> */}
           <Route path="/login" element={<Login />} />
           <Route path="/register" element={<Register />} />
-          
           <Route
             path="/create"
             element={
@@ -50,15 +66,15 @@ export default function App() {
               )
             }
           />
-          <Route path="/tickets" element={currentUser ? <MyTickets /> : <Navigate to="/login" />}/>
-          <Route path="/profile" element={currentUser ? <Profile /> : <Navigate to="/login" />}/>
+          <Route path="/tickets" element={currentUser ? <MyTickets /> : <Navigate to="/login" />} />
+          <Route path="/profile" element={currentUser ? <Profile /> : <Navigate to="/login" />} />
           <Route path="/about" element={<About />} />
           <Route path="/terms" element={<Terms />} />
           <Route path="/privacy" element={<Privacy />} />
-          <Route path="*" element={<Navigate to="/" />} />
+          <Route path="*" element={<Notfound />} />
         </Routes>
       </main>
-      <Footer />
+      {isKnownRoute && <Footer />}
     </div>
   );
 }

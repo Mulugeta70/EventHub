@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { useAuth } from "../../context/useAuth";
 import { request } from "../../api/api";
 import type { EventItem, Ticket } from "../../types/types";
@@ -184,6 +184,7 @@ export default function MyTickets() {
   const [loadingAttendees, setLoadingAttendees] = useState<string | null>(null);
   const [deletingEvent, setDeletingEvent] = useState<EventItem | null>(null);
   const [deleteLoading, setDeleteLoading] = useState(false);
+  const [showPast, setShowPast] = useState(false);
 
   useEffect(() => {
     loadData();
@@ -191,12 +192,10 @@ export default function MyTickets() {
 
   async function loadData() {
     try {
-      // tickets now contain nested event_detail — no need to cross-reference
       const ticketsRes = await request("/event/my-tickets/");
       const ticketsData = await ticketsRes.json();
       setTickets(ticketsData);
 
-      // only fetch created events if organizer
       if (currentUser?.user_type === "organizer") {
         const eventsRes = await request("/event/created/");
         const eventsData = await eventsRes.json();
@@ -263,10 +262,21 @@ export default function MyTickets() {
 
   const role = currentUser.user_type;
 
-  // registeredEvents now comes directly from ticket.event_detail
   const registeredEvents = tickets
     .map(t => t.event_detail)
     .filter(Boolean) as EventItem[];
+
+  const now = new Date();
+
+  const upcomingEvents = useMemo(
+    () => registeredEvents.filter(e => new Date(e.datetime) >= now),
+    [registeredEvents]
+  );
+
+  const pastEvents = useMemo(
+    () => registeredEvents.filter(e => new Date(e.datetime) < now),
+    [registeredEvents]
+  );
 
   if (loading) {
     return (
@@ -466,25 +476,29 @@ export default function MyTickets() {
         </section>
       )}
 
-      {/* ── Registered Events (all users) ── */}
+      {/* ── Upcoming Registered Events ── */}
       <section className="section">
         <div className="section-top">
-          <h3>My Registered Events</h3>
-          <span className="count">{registeredEvents.length}</span>
+          <h3>Upcoming Events</h3>
+          <span className="count">{upcomingEvents.length}</span>
         </div>
 
-        {registeredEvents.length === 0 ? (
+        {upcomingEvents.length === 0 ? (
           <div className="empty">
-            <h4>No tickets yet</h4>
+            <h4>No upcoming events</h4>
             <p>Go to Explore and register for an event.</p>
           </div>
         ) : (
           <div className="tickets-grid">
-            {registeredEvents.map(event => (
+            {upcomingEvents.map(event => (
               <div className="ticket-card" key={event.id}>
                 <div className="ticket-top">
                   <span className="tag ticket">Ticket</span>
-                  <span className="date">{event.datetime}</span>
+                  <span className="date">
+                    {new Date(event.datetime).toLocaleDateString("en-US", {
+                      weekday: "short", month: "short", day: "numeric", hour: "numeric", minute: "2-digit"
+                    })}
+                  </span>
                 </div>
 
                 <h4 className="title">{event.title}</h4>
@@ -497,7 +511,7 @@ export default function MyTickets() {
                   </div>
                   <div>
                     <span className="meta-label">Status</span>
-                    <span className="meta-value">Registered</span>
+                    <span className="meta-value status-registered">Registered</span>
                   </div>
                 </div>
 
@@ -511,6 +525,53 @@ export default function MyTickets() {
           </div>
         )}
       </section>
+
+      {/* ── Past Registered Events ── */}
+      {pastEvents.length > 0 && (
+        <section className="section">
+          <div className="section-top">
+            <h3>Past Events</h3>
+            <span className="count">{pastEvents.length}</span>
+            <button
+              className="past-events-toggle"
+              onClick={() => setShowPast(prev => !prev)}
+            >
+              {showPast ? "Hide" : "Show"}
+            </button>
+          </div>
+
+          {showPast && (
+            <div className="tickets-grid">
+              {pastEvents.map(event => (
+                <div className="ticket-card ticket-card-past" key={event.id}>
+                  <div className="ticket-top">
+                    <span className="tag past">Attended</span>
+                    <span className="date">
+                      {new Date(event.datetime).toLocaleDateString("en-US", {
+                        weekday: "short", month: "short", day: "numeric", year: "numeric"
+                      })}
+                    </span>
+                  </div>
+
+                  <h4 className="title">{event.title}</h4>
+                  <p className="desc">{event.description}</p>
+
+                  <div className="meta">
+                    <div>
+                      <span className="meta-label">Location</span>
+                      <span className="meta-value">{formatLocation(event.location_detail) || "TBD"}</span>
+                    </div>
+                    <div>
+                      <span className="meta-label">Status</span>
+                      <span className="meta-value status-attended">Attended</span>
+                    </div>
+                  </div>
+                </div>
+              ))}
+            </div>
+          )}
+        </section>
+      )}
 
     </div>
   );

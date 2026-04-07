@@ -18,7 +18,7 @@
 .nav-right {
   display: flex;
   align-items: center;
-  gap: 4px;
+  gap: 8px;
 }
 
 .nav-right { gap: 8px; }
@@ -48,7 +48,7 @@
   text-decoration: none;
   color: var(--muted);
   font-weight: 400;
-  font-size: 14px;
+  font-size: 15x;
   letter-spacing: 0.01em;
   padding: 6px 13px;
   border-radius: var(--r-sm);
@@ -92,10 +92,6 @@
 
 
 
-
-
-/* ── Append to bottom of Navbar.css ── */
-
 .navbar a.nav-active {
   color: var(--text);
   background: rgba(129, 140, 248, 0.1);
@@ -133,10 +129,6 @@
   background: linear-gradient(135deg, rgba(56, 189, 248, 0.35), rgba(167, 139, 250, 0.35));
 }
 
-
-
-
-/* ── Profile Dropdown — replace old nav-profile styles in Navbar.css ── */
 
 .navbar a.nav-active {
   color: var(--text);
@@ -178,7 +170,7 @@
   box-shadow: 0 0 12px rgba(129, 140, 248, 0.2);
 }
 
-/* Dropdown */
+
 .nav-dropdown {
   position: absolute;
   top: calc(100% + 8px);
@@ -262,3 +254,7 @@
   background: rgba(239, 68, 68, 0.08);
   color: #ef4444;
 }
+
+
+
+
