@@ -14,9 +14,19 @@ from .api_views import (
     Update_Event_View, 
     Get_Attendees_View, 
     Get_Event_Remaining_Capacity,
-    GetTravelDirectionsView
+    GetTravelDirectionsView,
+    Get_Calendar_Event_View,
+    Get_Download_ICS_View
 )
 
+""" Defines URL patterns for the events app, mapping endpoints to API views 
+    for event
+    - creation
+    - deletion
+    - fetching all events
+    - fetching certain user's events
+    - updating an event
+"""
 urlpatterns = [
     # post
     path("create/", Create_Event_View.as_view(), name="create"),
@@ -58,7 +68,13 @@ urlpatterns = [
     path("created/", Get_Organizer_Events_View.as_view(), name="organizer_events"),
     
     #post
-    path("get-directions/<int:event_id>/",GetTravelDirectionsView.as_view(),name="google_directions")
+    path("get-directions/<int:event_id>/",GetTravelDirectionsView.as_view(),name="google_directions"),
+    
+    # get
+    path("<int:event_id>/save-event/", Get_Calendar_Event_View.as_view(), name="save_event"),
+    
+    # get
+    path("<int:event_id>/ics/", Get_Download_ICS_View.as_view(), name="save_event_ics"),
     
     
 
