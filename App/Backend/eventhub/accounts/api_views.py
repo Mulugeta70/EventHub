@@ -120,7 +120,7 @@ class RefreshView(APIView):
         return response
     
 class ProfileView(APIView):
-    permission_classes = [IsAuthenticated] # allow any user to attempt login
+    permission_classes = [IsAuthenticated] # only logged in users can view their profile
     
     def get(self, request):
         serializer = UserSerializer(request.user)

@@ -252,6 +252,12 @@ function EventDetailsSkeleton() {
   );
 }
 
+type CalendarData = {
+  google_calendar_url: string;
+  ics_download_url: string;
+  calendar_ready: boolean;
+};
+
 export default function EventDetails() {
 
   const { id } = useParams();
@@ -261,6 +267,7 @@ export default function EventDetails() {
   const [remainingCapacity, setRemainingCapacity] = useState(0);
   const [organizerName, setOrganizerName] = useState("");
   const [countdown, setCountdown] = useState<string | null>(null);
+  const [calendarData, setCalendarData] = useState<CalendarData | null>(null);
   const [copied, setCopied] = useState(false);
   const [showReport, setShowReport] = useState(false);
 
@@ -289,10 +296,26 @@ export default function EventDetails() {
         const data2 = await res2.json();
         const { remaining_capacity } = data2;
         setRemainingCapacity(remaining_capacity);
+        
+        try {
+          const res3 = await request(`event/${id}/save-event`);
+          if (res3.status === 403) {
+            setCalendarData(null);
+          } else if (!res3.ok) {
+            console.error("Calendar request failed:", res3.status);
+            setCalendarData(null);
+          } else {
+            const data3 = await res3.json();
+            setCalendarData(data3);
+          }
+        } catch (err) {
+          console.error("Calendar request error:", err);
+          setCalendarData(null);
+        }
 
         try {
-          const res3 = await request(`event/get/${id}/attendees/`);
-          if (res3.ok) {
+          const res4 = await request(`event/get/${id}/attendees/`);
+          if (res4.ok) {
             setOrganizerName("You");
           }
         } catch {
@@ -308,6 +331,40 @@ export default function EventDetails() {
     loadEvent();
   }, [id, currentUser]);
 
+  async function downloadICSFile() {
+    if (!calendarData?.ics_download_url) return;
+
+    try {
+      const res = await fetch(calendarData.ics_download_url, {
+        credentials: "include",
+      });
+
+      if (!res.ok) {
+        throw new Error("failed to download .ics");
+      }
+
+      const blob = await res.blob();
+      const url = window.URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = `event_${id}.ics`;
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      window.URL.revokeObjectURL(url);
+    } catch (err) {
+      console.error("ICS download failed:", err);
+    }
+  }
+
+  function handleCopyLink() {
+    navigator.clipboard.writeText(window.location.href).then(() => {
+      setCopied(true);
+      setTimeout(() => setCopied(false), 2000);
+    });
+  }
+
+  // Live countdown timer
   useEffect(() => {
     if (!event) return;
 
@@ -319,13 +376,6 @@ export default function EventDetails() {
     const interval = setInterval(update, 1000);
     return () => clearInterval(interval);
   }, [event]);
-
-  function handleCopyLink() {
-    navigator.clipboard.writeText(window.location.href).then(() => {
-      setCopied(true);
-      setTimeout(() => setCopied(false), 2000);
-    });
-  }
 
   if (loading) {
     return <EventDetailsSkeleton />;
@@ -443,51 +493,62 @@ export default function EventDetails() {
           </div>
         </div>
 
+        {/* Calendar & Share Actions */}
         {!isPast && (
-          <div className="details-actions">
-            <a
-              href={buildGoogleCalendarUrl(event)}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="action-btn calendar-btn"
-            >
-              <svg width="16" height="16" viewBox="0 0 24 24" fill="none"
-                stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-                <rect x="3" y="4" width="18" height="18" rx="2" ry="2" />
-                <line x1="16" y1="2" x2="16" y2="6" />
-                <line x1="8" y1="2" x2="8" y2="6" />
-                <line x1="3" y1="10" x2="21" y2="10" />
-              </svg>
-              Add to Google Calendar
-            </a>
+          calendarData?.calendar_ready ? (
+            <div className="details-action-bar">
+              <a
+                href={calendarData.google_calendar_url}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="details-action-btn calendar-btn"
+              >
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none"
+                  stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                  <rect x="3" y="4" width="18" height="18" rx="2" ry="2" />
+                  <line x1="16" y1="2" x2="16" y2="6" />
+                  <line x1="8" y1="2" x2="8" y2="6" />
+                  <line x1="3" y1="10" x2="21" y2="10" />
+                </svg>
 
-            <button
-              className="action-btn ics-btn"
-              onClick={() => downloadIcsFile(event)}
-            >
-              <svg width="16" height="16" viewBox="0 0 24 24" fill="none"
-                stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-                <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
-                <polyline points="7 10 12 15 17 10" />
-                <line x1="12" y1="15" x2="12" y2="3" />
-              </svg>
-              Download .ics
-            </button>
+                Add to Google Calendar
+              </a>
 
-            <button
-              className="action-btn share-btn"
-              onClick={handleCopyLink}
-            >
-              <svg width="16" height="16" viewBox="0 0 24 24" fill="none"
-                stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-                <path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71" />
-                <path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71" />
-              </svg>
-              {copied ? "Copied!" : "Copy Link"}
-            </button>
-          </div>
+              <button
+                type="button"
+                className="details-action-btn ics-btn"
+                onClick={downloadICSFile}
+              >
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none"
+                  stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                  <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
+                  <polyline points="7 10 12 15 17 10" />
+                  <line x1="12" y1="15" x2="12" y2="3" />
+                </svg>
+                Download .ics
+              </button>
+
+              <button
+                type="button"
+                className="details-action-btn copy-btn"
+                onClick={handleCopyLink}
+              >
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none"
+                  stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                  <path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71" />
+                  <path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71" />
+                </svg>
+                {copied ? "Copied!" : "Copy Link"}
+              </button>
+            </div>
+          ) : (
+            <div className="details-calendar-locked">
+              <p>Register or be the organizer to save this event to your calendar</p>
+            </div>
+          )
         )}
 
+        {/* Map Display */}
         {!isOnline && (
           <>
             <div className="details-map">
