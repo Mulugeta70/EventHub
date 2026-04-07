@@ -24,6 +24,7 @@ export interface EventItem {
   title: string;
   description: string;
   datetime: string;
+  category: string;
   location_detail: LocationDetail | null;
   capacity: number;
   remaining_capacity: number;

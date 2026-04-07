@@ -20,6 +20,12 @@ class Event(models.Model):
     description = models.TextField()
     datetime = models.DateTimeField()
     capacity = models.IntegerField()
+    # Possible categories:
+    # Social & Community, Education & Learning, Professional & Business,
+    # Arts & Creativity, Health & Wellness, Entertainment & Hobbies,
+    # Outdoor & Adventure, Volunteering & Causes, Markets & Food,
+    # Family & Kids, Other
+    category = models.TextField(blank=True)
     
     # new field added temporarily
     location = models.ForeignKey(
@@ -50,6 +56,7 @@ class Event(models.Model):
     datetime TIMESTAMPTZ NOT NULL,
     location TEXT NOT NULL,
     capacity BIGINT NOT NULL CHECK (capacity >= 0),
+    category TEXT NOT NULL,
 
     organizer uuid NOT NULL REFERENCES public.users(id)
         ON UPDATE CASCADE ON DELETE CASCADE,

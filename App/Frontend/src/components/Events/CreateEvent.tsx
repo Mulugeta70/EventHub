@@ -16,6 +16,7 @@ export default function CreateEvent() {
   const [state, setState] = useState("");
   const [zipcode, setZipcode] = useState("");
   const [capacity, setCapacity] = useState(25);
+  const [category, setCategory] = useState("");
   const [msg, setMsg] = useState<string | null>(null);
 
   const isOrganizer = useMemo(
@@ -62,11 +63,12 @@ export default function CreateEvent() {
       setMsg("Event must be at least 15 minutes in the future.");
       return;
     }
-
+    /*
     if (diffMinutes > 60 * 24 * 2) {
       setMsg("Event must be within 2 days.");
       return;
     }
+    */
 
     try {
 
@@ -86,7 +88,8 @@ export default function CreateEvent() {
           city: city.trim(),
           state: state.trim(),
           zipcode: zipcode.trim(),
-          capacity
+          capacity,
+          category // Needs no trimming, is predetermined
         })
       });
 
@@ -126,6 +129,7 @@ export default function CreateEvent() {
       setState("");
       setZipcode("");
       setCapacity(25);
+      setCategory("");
 
       setTimeout(() => setMsg(null), 2000);
 
@@ -202,6 +206,31 @@ export default function CreateEvent() {
                 onChange={(e) => setCapacity(Number(e.target.value))}
                 required
               />
+            </label>
+
+            <label className="field">
+              <span>Category</span>
+              <select
+                className="custom-drop"
+                value={category}
+                onChange={(e) =>
+                  setCategory(e.target.value)
+                }
+                required
+              >
+                <option className="dropdown-item" value="" hidden>Select a category...</option>
+                <option className="dropdown-item" value="Social">Social & Community</option>
+                <option className="dropdown-item" value="Education">Education & Learning</option>
+                <option className="dropdown-item" value="Professional">Professional & Business</option>
+                <option className="dropdown-item" value="Arts">Arts & Creativity</option>
+                <option className="dropdown-item" value="Health">Health & Wellness</option>
+                <option className="dropdown-item" value="Entertainment">Entertainment & Hobbies</option>
+                <option className="dropdown-item" value="Outdoor">Outdoor & Adventure</option>
+                <option className="dropdown-item" value="Volunteering">Volunteering & Causes</option>
+                <option className="dropdown-item" value="Markets">Markets & Food</option>
+                <option className="dropdown-item" value="Family">Family & Kids</option>
+                <option className="dropdown-item" value="Other">Other</option>
+            </select>
             </label>
 
           </div>
