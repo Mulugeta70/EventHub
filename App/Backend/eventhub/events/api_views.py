@@ -291,13 +291,25 @@ from .services.calendar import (
     build_ics_download_url
 )
 
+def can_save_event_to_calendar(user, event):
+    return event.organizer == user or Ticket.objects.filter(user=user, event=event).exists()
+
 class Get_Calendar_Event_View(APIView):
-    permission_classes = [IsAuthenticated, IsOrganizer]
+    permission_classes = [IsAuthenticated]
     
     def get(self, request, event_id):
-        event = get_object_or_404(Event, event_id=event_id)
-        event_data = get_calendar_event_data(event)
+        event = get_object_or_404(Event, event_id=event_id) # get event
         
+        # check if user is registered for the event
+        if not can_save_event_to_calendar(request.user, event):
+            return Response(
+                {"detail": "You must register for this event before saving it to your calendar."},
+                status=status.HTTP_403_FORBIDDEN,
+            )
+        
+        event_data = get_calendar_event_data(event) # get formmated calendar data
+        
+        # get both gc and ical links
         google_url = generate_google_calendar_url(event_data)
         ics_url = build_ics_download_url(request, event.event_id)
         
@@ -315,13 +327,21 @@ class Get_Calendar_Event_View(APIView):
         })
         
 class Get_Download_ICS_View(APIView):
-    permission_classes = [IsAuthenticated, isOrganizer] 
+    permission_classes = [IsAuthenticated] 
     
     def get(self, request, event_id):
-        event = get_object_or_404(Event, event_id=event_id)
-        event_data = get_calendar_event_data(event)
+        event = get_object_or_404(Event, event_id=event_id) # get event
         
-        ics_content = generate_ics_content(event_data, event_id)
+        # check if user is registered for the event
+        if not can_save_event_to_calendar(request.user, event):
+            return Response(
+                {"detail": "You must register for this event before saving it to your calendar."},
+                status=status.HTTP_403_FORBIDDEN,
+            )
+            
+        event_data = get_calendar_event_data(event) # get formatted calendar data
+        
+        ics_content = generate_ics_content(event_data, event_id)    # get iCal content
 
         response = Response(ics_content, content_type="text/calendar")
         response["Content-Disposition"] = f'attachment; filename="event_{event_id}.ics"'

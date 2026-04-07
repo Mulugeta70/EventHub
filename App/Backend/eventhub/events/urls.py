@@ -13,7 +13,8 @@ from .api_views import (
     Get_Attendees_View, 
     Get_Event_Remaining_Capacity,
     GetTravelDirectionsView,
-    Save_Calendar_Event_View
+    Get_Calendar_Event_View,
+    Get_Download_ICS_View
 )
 
 #from rest_framework_simplejwt.views import (
@@ -70,10 +71,10 @@ urlpatterns = [
     path("get-directions/<int:event_id>/",GetTravelDirectionsView.as_view(),name="google_directions"),
     
     # get
-    path("save-event/<int:event_id>/", Get_Calendar_Event_View.as_view(), name="save_event"),
+    path("<int:event_id>/save-event/", Get_Calendar_Event_View.as_view(), name="save_event"),
     
     # get
-    path("ics/<int:event_id>/", Get_Download_ICS_View.as_view(), name="save_event_ics"),
+    path("<int:event_id>/ics/", Get_Download_ICS_View.as_view(), name="save_event_ics"),
     
     
 

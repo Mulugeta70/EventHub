@@ -1,4 +1,4 @@
-from datetime import datetime
+from datetime import datetime, UTC
 from django.utils import timezone
 from urllib.parse import urlencode
 
@@ -7,10 +7,10 @@ from django.urls import reverse
 # normalize event fields
 # handles missing values
 def get_calendar_event_data(event):
-    if timezone.is_naive(event.date_time):
-        start_time = timezone.make_aware(event.date_time, timezone.get_default_timezone())
+    if timezone.is_naive(event.datetime):
+        start_time = timezone.make_aware(event.datetime, timezone.get_default_timezone())
     else:
-        start_time = event.date_time
+        start_time = event.datetime
 
     return {
         "event_id": event.event_id,
@@ -18,7 +18,7 @@ def get_calendar_event_data(event):
         "description": event.description if event.description else "",
         "start_time": format_datetime(start_time),
         "end_time": None,
-        "location": event.location.title,
+        "location": event.location.title if event.location else "",
         "capacity": event.capacity,
     }
 
@@ -26,7 +26,7 @@ def get_calendar_event_data(event):
 def format_datetime(dt):
     if timezone.is_naive(dt):
         dt = timezone.make_aware(dt, timezone.get_default_timezone())
-    return dt.astimezone(timezone.utc).strftime("%Y%m%dT%H%M%SZ")
+    return dt.astimezone(UTC).strftime("%Y%m%dT%H%M%SZ")
 
 # escape special characters for iCalendar format
 def escape_ics_text(text):
