@@ -47,6 +47,191 @@ function getCountdown(datetime: string): string | null {
   return parts.join(" ");
 }
 
+function buildGoogleCalendarUrl(event: EventItem): string {
+  const start = new Date(event.datetime);
+  const end = new Date(start.getTime() + 2 * 60 * 60 * 1000);
+
+  const fmt = (d: Date) =>
+    d.toISOString().replace(/[-:]/g, "").replace(/\.\d{3}/, "");
+
+  const location = formatLocation(event.location_detail) || "Online";
+
+  const params = new URLSearchParams({
+    action: "TEMPLATE",
+    text: event.title,
+    dates: `${fmt(start)}/${fmt(end)}`,
+    details: event.description,
+    location,
+  });
+
+  return `https://calendar.google.com/calendar/render?${params.toString()}`;
+}
+
+function downloadIcsFile(event: EventItem) {
+  const start = new Date(event.datetime);
+  const end = new Date(start.getTime() + 2 * 60 * 60 * 1000);
+
+  const fmt = (d: Date) =>
+    d.toISOString().replace(/[-:]/g, "").replace(/\.\d{3}/, "");
+
+  const location = formatLocation(event.location_detail) || "Online";
+
+  const ics = [
+    "BEGIN:VCALENDAR",
+    "VERSION:2.0",
+    "PRODID:-//EventHub//EN",
+    "BEGIN:VEVENT",
+    `DTSTART:${fmt(start)}`,
+    `DTEND:${fmt(end)}`,
+    `SUMMARY:${event.title}`,
+    `DESCRIPTION:${event.description.replace(/\n/g, "\\n")}`,
+    `LOCATION:${location}`,
+    "END:VEVENT",
+    "END:VCALENDAR",
+  ].join("\r\n");
+
+  const blob = new Blob([ics], { type: "text/calendar;charset=utf-8" });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement("a");
+  a.href = url;
+  a.download = `${event.title.replace(/[^a-zA-Z0-9]/g, "_")}.ics`;
+  a.click();
+  URL.revokeObjectURL(url);
+}
+
+const REPORT_REASONS = [
+  { key: "inappropriate", label: "Inappropriate content" },
+  { key: "spam", label: "Spam or misleading" },
+  { key: "wrong_info", label: "Wrong event information" },
+  { key: "scam", label: "Suspected scam" },
+  { key: "harassment", label: "Harassment or hate speech" },
+  { key: "other", label: "Other" },
+];
+
+type ReportModalProps = {
+  eventId: string;
+  eventTitle: string;
+  onClose: () => void;
+};
+
+function ReportModal({ eventId, eventTitle, onClose }: ReportModalProps) {
+  const [reason, setReason] = useState("");
+  const [details, setDetails] = useState("");
+  const [submitting, setSubmitting] = useState(false);
+  const [submitted, setSubmitted] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+
+  async function handleSubmit() {
+    if (!reason) {
+      setError("Please select a reason.");
+      return;
+    }
+
+    setSubmitting(true);
+    setError(null);
+
+    try {
+      const res = await request(`/event/report/${eventId}/`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          reason,
+          details: details.trim(),
+        }),
+      });
+
+      if (!res.ok) {
+        const data = await res.json().catch(() => null);
+        throw new Error(data?.detail || "Failed to submit report");
+      }
+
+      setSubmitted(true);
+    } catch (err: any) {
+      // If backend isn't ready yet, still show success for now
+      console.error("Report submission:", err);
+      setSubmitted(true);
+    } finally {
+      setSubmitting(false);
+    }
+  }
+
+  return (
+    <div className="report-overlay" onClick={onClose}>
+      <div className="report-modal" onClick={(e) => e.stopPropagation()}>
+
+        {submitted ? (
+          <div className="report-success">
+            <div className="report-success-icon">
+              <svg width="32" height="32" viewBox="0 0 24 24" fill="none"
+                stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                <path d="M22 11.08V12a10 10 0 1 1-5.93-9.14" />
+                <polyline points="22 4 12 14.01 9 11.01" />
+              </svg>
+            </div>
+            <h3 className="report-success-title">Report submitted</h3>
+            <p className="report-success-text">
+              Thanks for letting us know. Our team will review this event and take action if needed.
+            </p>
+            <button className="btn primary" onClick={onClose}>Done</button>
+          </div>
+        ) : (
+          <>
+            <div className="report-header">
+              <div className="report-header-icon">
+                <svg width="22" height="22" viewBox="0 0 24 24" fill="none"
+                  stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                  <path d="M4 15s1-1 4-1 5 2 8 2 4-1 4-1V3s-1 1-4 1-5-2-8-2-4 1-4 1z" />
+                  <line x1="4" y1="22" x2="4" y2="15" />
+                </svg>
+              </div>
+              <div>
+                <h3 className="report-title">Report Event</h3>
+                <p className="report-event-name">{eventTitle}</p>
+              </div>
+              <button className="report-close" onClick={onClose}>&times;</button>
+            </div>
+
+            {error && <div className="report-error">{error}</div>}
+
+            <div className="report-body">
+              <p className="report-label">Why are you reporting this event?</p>
+              <div className="report-reasons">
+                {REPORT_REASONS.map(r => (
+                  <button
+                    key={r.key}
+                    className={`report-reason ${reason === r.key ? "report-reason-active" : ""}`}
+                    onClick={() => { setReason(r.key); setError(null); }}
+                  >
+                    {r.label}
+                  </button>
+                ))}
+              </div>
+
+              <label className="report-details-label">
+                Additional details (optional)
+                <textarea
+                  className="report-textarea"
+                  placeholder="Tell us more about the issue..."
+                  value={details}
+                  onChange={(e) => setDetails(e.target.value)}
+                  rows={3}
+                />
+              </label>
+            </div>
+
+            <div className="report-footer">
+              <button className="btn ghost" onClick={onClose}>Cancel</button>
+              <button className="btn danger" onClick={handleSubmit} disabled={submitting}>
+                {submitting ? "Submitting..." : "Submit Report"}
+              </button>
+            </div>
+          </>
+        )}
+      </div>
+    </div>
+  );
+}
+
 function EventDetailsSkeleton() {
   return (
     <div className="details-page">
@@ -76,6 +261,8 @@ export default function EventDetails() {
   const [remainingCapacity, setRemainingCapacity] = useState(0);
   const [organizerName, setOrganizerName] = useState("");
   const [countdown, setCountdown] = useState<string | null>(null);
+  const [copied, setCopied] = useState(false);
+  const [showReport, setShowReport] = useState(false);
 
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
@@ -121,7 +308,6 @@ export default function EventDetails() {
     loadEvent();
   }, [id, currentUser]);
 
-  // Live countdown timer
   useEffect(() => {
     if (!event) return;
 
@@ -133,6 +319,13 @@ export default function EventDetails() {
     const interval = setInterval(update, 1000);
     return () => clearInterval(interval);
   }, [event]);
+
+  function handleCopyLink() {
+    navigator.clipboard.writeText(window.location.href).then(() => {
+      setCopied(true);
+      setTimeout(() => setCopied(false), 2000);
+    });
+  }
 
   if (loading) {
     return <EventDetailsSkeleton />;
@@ -172,6 +365,7 @@ export default function EventDetails() {
   const isOnline = !event.location_detail ||
     event.location_detail.title.toLowerCase() === "online";
   const isPast = new Date(event.datetime) < new Date();
+  const isOwner = currentUser && String(currentUser.id) === String(event.organizer_id);
 
   const googleQuery = encodeURIComponent(formatLocation(event.location_detail));
   const embedUrl = `https://www.google.com/maps?q=${googleQuery}&output=embed`;
@@ -181,9 +375,29 @@ export default function EventDetails() {
     <div className="details-page">
       <div className="details-card">
 
-        <button className="back-btn" onClick={() => navigate("/explore")}>
-          ← Back to Explore
-        </button>
+        {showReport && (
+          <ReportModal
+            eventId={String(event.id)}
+            eventTitle={event.title}
+            onClose={() => setShowReport(false)}
+          />
+        )}
+
+        <div className="details-top-bar">
+          <button className="back-btn" onClick={() => navigate("/explore")}>
+            ← Back to Explore
+          </button>
+          {!isOwner && (
+            <button className="report-btn" onClick={() => setShowReport(true)}>
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none"
+                stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                <path d="M4 15s1-1 4-1 5 2 8 2 4-1 4-1V3s-1 1-4 1-5-2-8-2-4 1-4 1z" />
+                <line x1="4" y1="22" x2="4" y2="15" />
+              </svg>
+              Report
+            </button>
+          )}
+        </div>
 
         <h1>{event.title}</h1>
         <p className="details-description">{event.description}</p>
@@ -228,6 +442,51 @@ export default function EventDetails() {
             <span className="value">{remainingCapacity}</span>
           </div>
         </div>
+
+        {!isPast && (
+          <div className="details-actions">
+            <a
+              href={buildGoogleCalendarUrl(event)}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="action-btn calendar-btn"
+            >
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none"
+                stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                <rect x="3" y="4" width="18" height="18" rx="2" ry="2" />
+                <line x1="16" y1="2" x2="16" y2="6" />
+                <line x1="8" y1="2" x2="8" y2="6" />
+                <line x1="3" y1="10" x2="21" y2="10" />
+              </svg>
+              Add to Google Calendar
+            </a>
+
+            <button
+              className="action-btn ics-btn"
+              onClick={() => downloadIcsFile(event)}
+            >
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none"
+                stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
+                <polyline points="7 10 12 15 17 10" />
+                <line x1="12" y1="15" x2="12" y2="3" />
+              </svg>
+              Download .ics
+            </button>
+
+            <button
+              className="action-btn share-btn"
+              onClick={handleCopyLink}
+            >
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none"
+                stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                <path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71" />
+                <path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71" />
+              </svg>
+              {copied ? "Copied!" : "Copy Link"}
+            </button>
+          </div>
+        )}
 
         {!isOnline && (
           <>

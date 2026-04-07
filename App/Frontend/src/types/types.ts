@@ -1,6 +1,7 @@
 export type Role = "attendee" | "organizer";
 
 export interface User {
+  created_at: string | number | Date;
   id: number;
   email: string;
   first_name: string;

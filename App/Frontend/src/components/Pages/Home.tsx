@@ -47,7 +47,7 @@ export default function Home() {
           <Link to="/explore" className="btn primary">
             Explore Events
           </Link>
-          <Link to="/register" className="btn light">
+          <Link to="/register" className="btn ghost">
             Get Started
           </Link>
         </div>

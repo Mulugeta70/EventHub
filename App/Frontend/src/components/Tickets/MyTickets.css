@@ -687,3 +687,50 @@
   width: 180px;
   height: 22px;
 }
+
+
+
+
+
+.ticket-card-past {
+  opacity: 0.6;
+}
+
+.tag.past {
+  background: rgba(255, 255, 255, 0.06);
+  border-color: rgba(255, 255, 255, 0.1);
+  color: rgba(255, 255, 255, 0.45);
+}
+
+.status-registered {
+  color: #4ade80;
+}
+
+.status-attended {
+  color: rgba(255, 255, 255, 0.4);
+  font-style: italic;
+}
+
+.past-events-toggle {
+  margin-left: auto;
+  padding: 4px 12px;
+  border-radius: 20px;
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  background: rgba(255, 255, 255, 0.04);
+  color: rgba(255, 255, 255, 0.55);
+  font-size: 12px;
+  font-weight: 600;
+  font-family: inherit;
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+.past-events-toggle:hover {
+  border-color: rgba(255, 255, 255, 0.2);
+  color: rgba(255, 255, 255, 0.8);
+}
+
+
+
+
+

@@ -2,13 +2,11 @@ import { useState, useRef, useEffect } from "react";
 import { Link, useLocation } from "react-router-dom";
 import { useAuth } from "../../context/useAuth";
 import "./Navbar.css";
-
 export default function Navbar() {
   const { currentUser, logout } = useAuth();
   const { pathname } = useLocation();
   const [dropdownOpen, setDropdownOpen] = useState(false);
   const dropdownRef = useRef<HTMLDivElement>(null);
-
   // Close dropdown when clicking outside
   useEffect(() => {
     function handleClick(e: MouseEvent) {
@@ -19,12 +17,10 @@ export default function Navbar() {
     document.addEventListener("mousedown", handleClick);
     return () => document.removeEventListener("mousedown", handleClick);
   }, []);
-
   // Close dropdown on route change
   useEffect(() => {
     setDropdownOpen(false);
   }, [pathname]);
-
   return (
     <nav className="navbar">
       <div className="nav-left">
@@ -65,7 +61,6 @@ export default function Navbar() {
                 {currentUser.first_name.charAt(0)}{currentUser.last_name.charAt(0)}
               </span>
             </button>
-
             {dropdownOpen && (
               <div className="nav-dropdown">
                 <div className="nav-dropdown-header">
@@ -107,5 +102,3 @@ export default function Navbar() {
     </nav>
   );
 }
-
-

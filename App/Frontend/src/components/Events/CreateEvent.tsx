@@ -89,7 +89,7 @@ export default function CreateEvent() {
           state: state.trim(),
           zipcode: zipcode.trim(),
           capacity,
-          category // Needs no trimming, is predetermined
+          category 
         })
       });
 
