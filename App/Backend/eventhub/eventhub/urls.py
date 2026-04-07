@@ -22,6 +22,6 @@ urlpatterns = [
     path('account/', include('accounts.urls')),
     path('event/', include('events.urls')),
 
-    path("api-auth/", include("rest_framework.urls", namespace="rest_framework")),
+    #path("api-auth/", include("rest_framework.urls", namespace="rest_framework")),
 
 ]

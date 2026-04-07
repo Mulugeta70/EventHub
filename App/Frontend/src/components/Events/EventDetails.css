@@ -3,7 +3,6 @@
   display: flex;
   justify-content: center;
 }
-
 .details-card {
   width: 100%;
   max-width: 720px; 
@@ -14,7 +13,6 @@
   padding: 28px;
   box-shadow: 0 15px 40px rgba(0, 0, 0, 0.4);
 }
-
 .details-card h1 {
   font-size: 24px;
   margin-bottom: 6px;
@@ -22,20 +20,17 @@
   -webkit-background-clip: text;
   -webkit-text-fill-color: transparent;
 }
-
 .details-description {
   font-size: 14px;
   margin-bottom: 18px;
   color: rgba(255, 255, 255, 0.85);
 }
-
 .details-info {
   display: grid;
   grid-template-columns: 1fr 1fr;
   gap: 10px;
   margin-bottom: 18px;
 }
-
 .details-box .value {
   font-size: 12px;
   font-weight: 600;
@@ -47,31 +42,172 @@
   background: rgba(255, 255, 255, 0.06);
   border: 1px solid rgba(255, 255, 255, 0.1);
 }
-
 .details-box .label {
   font-size: 11px;
   text-transform: uppercase;
   color: rgba(255, 255, 255, 0.6);
   margin-bottom: 3px;
 }
-
 .details-box .value {
   font-size: 13px;
   font-weight: 600;
 }
-
 .details-map {
   border-radius: 14px;
   overflow: hidden;
   margin-bottom: 16px;
   border: 1px solid rgba(255, 255, 255, 0.15);
 }
-
 .details-map iframe {
   width: 100%;
   height: 220px;
   filter: invert(90%) hue-rotate(180deg) brightness(0.95) contrast(0.9);
 }
+
+.details-action-bar {
+  display: flex;
+  gap: 10px;
+  flex-wrap: wrap;
+  margin-top: 18px;
+  margin-bottom: 18px;
+}
+
+
+.details-action-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 14px;
+
+  min-height: 42px;    
+  padding: 0 18px;       
+  border-radius: 12px;
+  border: 1.5px solid transparent;
+  font-size: 14px;         
+  font-weight: 600;
+  font-family: inherit;
+  cursor: pointer;
+  line-height: 1.2;
+  transition: all 0.2s ease;
+  text-decoration: none;
+
+  background: rgba(22, 31, 56, 0.72);
+  backdrop-filter: blur(8px);
+
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.05),
+    0 6px 18px rgba(0, 0, 0, 0.15);
+
+  transition:
+    transform 0.15s ease,
+    box-shadow 0.15s ease,
+    border-color 0.15s ease;
+}
+
+
+.details-action-btn:hover {
+  transform: translateY(-1px);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.08),
+    0 8px 20px rgba(0, 0, 0, 0.18);
+}
+
+.details-action-btn:active {
+  transform: translateY(0);
+}
+
+.details-action-btn svg {
+  width: 16px;
+  height: 16px;
+  flex-shrink: 0;
+}
+
+.calendar-btn {
+  color: #63d1ff;
+  border-color: rgba(0, 181, 255, 0.45);
+  background: linear-gradient(
+    180deg,
+    rgba(21, 45, 76, 0.88) 0%,
+    rgba(17, 39, 69, 0.78) 100%
+  );
+  box-shadow:
+    inset 0 1px 0 rgba(120, 220, 255, 0.08),
+    0 0 0 1px rgba(0, 181, 255, 0.08),
+    0 10px 28px rgba(0, 140, 255, 0.12);
+}
+
+.calendar-btn:hover {
+  border-color: rgba(88, 210, 255, 0.72);
+  box-shadow:
+    inset 0 1px 0 rgba(120, 220, 255, 0.12),
+    0 0 18px rgba(0, 181, 255, 0.18),
+    0 10px 28px rgba(0, 140, 255, 0.16);
+}
+
+.ics-btn {
+  color: #b8a8ff;
+  border-color: rgba(142, 111, 255, 0.45);
+  background: linear-gradient(
+    180deg,
+    rgba(45, 39, 82, 0.88) 0%,
+    rgba(37, 32, 69, 0.78) 100%
+  );
+  box-shadow:
+    inset 0 1px 0 rgba(210, 190, 255, 0.08),
+    0 0 0 1px rgba(142, 111, 255, 0.08),
+    0 10px 28px rgba(130, 100, 255, 0.12);
+}
+
+.ics-btn:hover {
+  border-color: rgba(180, 155, 255, 0.72);
+  box-shadow:
+    inset 0 1px 0 rgba(220, 205, 255, 0.12),
+    0 0 18px rgba(142, 111, 255, 0.18),
+    0 10px 28px rgba(130, 100, 255, 0.16);
+}
+
+.copy-btn {
+  color: #52ffb7;
+  border-color: rgba(0, 201, 140, 0.48);
+  background: linear-gradient(
+    180deg,
+    rgba(18, 61, 59, 0.9) 0%,
+    rgba(14, 52, 49, 0.8) 100%
+  );
+  box-shadow:
+    inset 0 1px 0 rgba(140, 255, 220, 0.08),
+    0 0 0 1px rgba(0, 201, 140, 0.08),
+    0 10px 28px rgba(0, 170, 120, 0.12);
+}
+
+.copy-btn:hover {
+  border-color: rgba(84, 255, 190, 0.72);
+  box-shadow:
+    inset 0 1px 0 rgba(170, 255, 225, 0.12),
+    0 0 18px rgba(0, 201, 140, 0.18),
+    0 10px 28px rgba(0, 170, 120, 0.16);
+}
+
+@media (max-width: 768px) {
+  .details-action-bar {
+    gap: 14px;
+    margin-top: 28px;
+    margin-bottom: 28px;
+  }
+
+  .details-action-btn {
+    min-height: 60px;
+    padding: 0 24px;
+    font-size: 18px;
+    border-radius: 16px;
+  }
+
+  .details-action-btn svg {
+    width: 24px;
+    height: 24px;
+  }
+}
+
 .details-button {
   display: inline-block;
   padding: 10px 18px;
@@ -83,22 +219,18 @@
   text-decoration: none;
   transition: 0.2s ease;
 }
-
 .details-button:hover {
   transform: translateY(-2px);
   box-shadow: 0 10px 20px rgba(167, 139, 250, 0.35);
 }
-
 @media (max-width: 768px) {
   .details-info {
     grid-template-columns: 1fr;
   }
-
   .details-map iframe {
     height: 180px;
   }
 }
-
 .back-btn {
   background: none;
   border: none;
@@ -110,17 +242,98 @@
   margin-bottom: 16px;
   transition: color 0.2s;
 }
-
 .back-btn:hover {
   color: #7dd3fc;
 }
-
 .details-organizer {
   font-size: 13px;
   color: rgba(255, 255, 255, 0.5);
   margin: 0 0 16px;
 }
-
 .details-organizer strong {
   color: rgba(255, 255, 255, 0.8);
+}
+.countdown {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  padding: 10px 14px;
+  border-radius: 12px;
+  background: rgba(56, 189, 248, 0.08);
+  border: 1px solid rgba(56, 189, 248, 0.15);
+  margin-bottom: 16px;
+}
+.countdown.ended {
+  background: rgba(255, 255, 255, 0.04);
+  border-color: rgba(255, 255, 255, 0.08);
+}
+.countdown-label {
+  font-size: 12px;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: rgba(255, 255, 255, 0.5);
+}
+.countdown-time {
+  font-size: 16px;
+  font-weight: 700;
+  color: #7dd3fc;
+  font-variant-numeric: tabular-nums;
+}
+.countdown.ended .countdown-label {
+  color: rgba(255, 255, 255, 0.4);
+}
+
+/* ── Skeleton Loader ── */
+@keyframes shimmer {
+  0%   { background-position: -600px 0; }
+  100% { background-position: 600px 0; }
+}
+
+.skeleton {
+  border-radius: 10px;
+  background: linear-gradient(
+    90deg,
+    rgba(255, 255, 255, 0.05) 25%,
+    rgba(255, 255, 255, 0.10) 50%,
+    rgba(255, 255, 255, 0.05) 75%
+  );
+  background-size: 600px 100%;
+  animation: shimmer 1.6s infinite linear;
+}
+
+.skeleton-back-btn {
+  width: 120px;
+  height: 14px;
+  margin-bottom: 20px;
+}
+
+.skeleton-title {
+  width: 60%;
+  height: 28px;
+  margin-bottom: 12px;
+  border-radius: 8px;
+}
+
+.skeleton-description {
+  width: 100%;
+  height: 14px;
+  margin-bottom: 8px;
+}
+
+.skeleton-description.short {
+  width: 75%;
+  margin-bottom: 20px;
+}
+
+.skeleton-countdown {
+  width: 200px;
+  height: 40px;
+  border-radius: 12px;
+  margin-bottom: 16px;
+}
+
+.skeleton-box {
+  height: 58px;
+  border-radius: 12px;
 }

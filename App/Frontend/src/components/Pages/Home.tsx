@@ -2,6 +2,7 @@ import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 import { request } from "../../api/api";
 import type { EventItem } from "../../types/types";
+import { titleToBannerSvg, titleToIcon } from "../Utils/generativeBanner";
 import "./Home.css";
 
 function formatLocation(loc: EventItem["location_detail"]): string {
@@ -35,7 +36,6 @@ export default function Home() {
 
   return (
     <div className="home">
-
       <section className="hero">
         <h1>
           Discover experiences that <span>inspire you.</span>
@@ -53,7 +53,6 @@ export default function Home() {
         </div>
       </section>
 
-      {/* Featured Events */}
       {featured.length > 0 && (
         <section className="featured">
           <Link to="/explore" className="featured-title-link">
@@ -62,25 +61,34 @@ export default function Home() {
           <div className="featured-grid">
             {featured.map(event => {
               const seatsLeft = event.remaining_capacity ?? event.capacity;
+              const bannerSvg = titleToBannerSvg(event.title);
+
               return (
                 <Link to="/explore" className="featured-card" key={event.id}>
-                  <div className="featured-date-bar">
-                    <span className="featured-month">
-                      {new Date(event.datetime).toLocaleDateString("en-US", { month: "short" })}
-                    </span>
-                    <span className="featured-day">
-                      {new Date(event.datetime).getDate()}
+                  <div
+                    className="featured-banner"
+                    style={{
+                      backgroundImage: `url("${bannerSvg}")`,
+                      backgroundSize: "cover",
+                      backgroundPosition: "center",
+                    }}
+                  >
+                    <span className="featured-banner-icon">{titleToIcon(event.title)}</span>
+                    <span className="featured-banner-date">
+                      {new Date(event.datetime).toLocaleDateString("en-US", { month: "short", day: "numeric" })}
                     </span>
                   </div>
-                  <h3 className="featured-name">{event.title}</h3>
-                  <p className="featured-loc">{formatLocation(event.location_detail)}</p>
-                  <div className="featured-bottom">
-                    <span className={`featured-seats ${seatsLeft <= 0 ? "full" : ""}`}>
-                      {seatsLeft > 0 ? `${seatsLeft} spots open` : "Sold out"}
-                    </span>
-                    <span className="featured-time">
-                      {new Date(event.datetime).toLocaleTimeString("en-US", { hour: "numeric", minute: "2-digit" })}
-                    </span>
+                  <div className="featured-body">
+                    <h3 className="featured-name">{event.title}</h3>
+                    <p className="featured-loc">{formatLocation(event.location_detail)}</p>
+                    <div className="featured-bottom">
+                      <span className={`featured-seats ${seatsLeft <= 0 ? "full" : ""}`}>
+                        {seatsLeft > 0 ? `${seatsLeft} spots open` : "Sold out"}
+                      </span>
+                      <span className="featured-time">
+                        {new Date(event.datetime).toLocaleTimeString("en-US", { hour: "numeric", minute: "2-digit" })}
+                      </span>
+                    </div>
                   </div>
                 </Link>
               );
@@ -109,7 +117,6 @@ export default function Home() {
           </div>
         </div>
       </section>
-
     </div>
   );
 }

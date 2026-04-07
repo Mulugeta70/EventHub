@@ -80,7 +80,7 @@ export default function Register() {
         throw new Error(result.message);
       }
 
-      nav("/login");
+      nav("/login", { state: { newUser: true } });
 
     } catch (err: any) {
 
