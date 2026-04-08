@@ -57,7 +57,6 @@
   .profile-role {
     font-size: 11px;
     font-weight: 600;
-    text-transform: uppercase;
     letter-spacing: 0.08em;
     padding: 3px 10px;
     border-radius: 20px;
@@ -98,7 +97,7 @@
   .profile-label {
     font-size: 12px;
     font-weight: 600;
-    text-transform: uppercase;
+    
     letter-spacing: 0.06em;
     color: rgba(255, 255, 255, 0.4);
   }
