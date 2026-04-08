@@ -99,3 +99,43 @@ class Ticket(models.Model):
 
     CONSTRAINT tickets_unique_user_event UNIQUE (user_id, event_id)
     '''
+
+class EventReport(models.Model):
+    REPORT_REASONS = [
+        ("inappropriate", "Inappropriate"),
+        ("spam", "Spam"),
+        ("wrong_info", "Wrong info"),
+        ("scam", "Scam"),
+        ("harassment", "Harassment"),
+        ("other", "Other"),
+    ]
+
+    report_id = models.BigAutoField(primary_key=True, editable=False)
+
+    user = models.ForeignKey(
+        "accounts.User",
+        on_delete=models.CASCADE,
+        null=False,
+        blank=False,
+        related_name="event_reports",
+    )
+
+    event = models.ForeignKey(
+        Event,
+        on_delete=models.CASCADE,
+        null=False,
+        blank=False,
+        related_name="reports",
+    )
+
+    reason = models.CharField(max_length=32, choices=REPORT_REASONS)
+    details = models.TextField(blank=True)
+    created_at = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        constraints = [
+            UniqueConstraint(fields=["user", "event"], name="unique_event_report")
+        ]
+
+    def __str__(self):
+        return f"{self.user} reported {self.event} for {self.reason}"

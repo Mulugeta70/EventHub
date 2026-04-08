@@ -1,5 +1,5 @@
 from rest_framework import serializers
-from .models import Event, Ticket, Location
+from .models import Event, Ticket, Location, EventReport
 
 class LocationSerializer(serializers.ModelSerializer):
     class Meta:
@@ -130,3 +130,11 @@ class TicketSerializer(serializers.ModelSerializer):
         model = Ticket
         fields = ("user", "event", "event_detail", "ticket_id", "created_at")
         read_only_fields = ("ticket_id", "created_at")
+        
+class EventReportSerializer(serializers.ModelSerializer):
+    class Meta:
+        model = EventReport
+        fields = ["reason", "details"]
+
+    def create(self, validated_data):
+            return EventReport.objects.create(**validated_data)
