@@ -43,7 +43,7 @@ export default function Register() {
   const [password, setPassword] = useState("");
   const [confirmPassword, setConfirmPassword] = useState("");
 
-  const [userType, setUserType] = useState<"attendee" | "organizer">("attendee");
+  const [userType, setUserType] = useState<"" | "attendee" | "organizer">("");
 
   const [company, setCompany] = useState("");
   const [website, setWebsite] = useState("");
@@ -51,6 +51,7 @@ export default function Register() {
   const [formError, setFormError] = useState<string | null>(null);
   const [loading, setLoading] = useState(false);
   const [showPasswordRules, setShowPasswordRules] = useState(false);
+  const [touched, setTouched] = useState(false);
 
   const pass = passwordChecks(password);
 
@@ -61,6 +62,21 @@ export default function Register() {
 
     e.preventDefault();
     setFormError(null);
+    setTouched(true);
+
+    // Validate before hitting the API — inline errors show per field,
+    // so we just bail out here without setting formError
+    const valid =
+      isValidName(firstName) &&
+      isValidName(lastName) &&
+      isValidEmail(email) &&
+      pass.length && pass.upper && pass.lower && pass.number && pass.special &&
+      passwordsMatch &&
+      !!userType &&
+      (userType !== "organizer" || !!company.trim()) &&
+      isValidWebsite(website);
+
+    if (!valid) return;
 
     try {
 
@@ -71,7 +87,7 @@ export default function Register() {
         last_name: lastName.trim(),
         email: email.trim(),
         password,
-        user_type: userType,
+        user_type: userType as "attendee" | "organizer",
         company: company.trim() || undefined,
         website: website.trim() || undefined
       });
@@ -119,9 +135,9 @@ export default function Register() {
                 onChange={(e) => setFirstName(e.target.value)}
               />
 
-              {firstName && !isValidName(firstName) && (
+              {touched && !isValidName(firstName) && (
                 <div className="error">
-                  Only letters allowed (2–50 characters)
+                  First name is required
                 </div>
               )}
 
@@ -135,9 +151,9 @@ export default function Register() {
                 onChange={(e) => setLastName(e.target.value)}
               />
 
-              {lastName && !isValidName(lastName) && (
+              {touched && !isValidName(lastName) && (
                 <div className="error">
-                  Only letters allowed (2–50 characters)
+                  Last name is required
                 </div>
               )}
 
@@ -151,7 +167,7 @@ export default function Register() {
                 onChange={(e) => setEmail(e.target.value)}
               />
 
-              {email && !isValidEmail(email) && (
+              {(email || touched) && !isValidEmail(email) && (
                 <div className="error">
                   Enter a valid email address
                 </div>
@@ -170,7 +186,7 @@ export default function Register() {
                 onChange={(e) => setPassword(e.target.value)}
               />
 
-              {showPasswordRules && (
+              {(showPasswordRules || (touched && !password)) && (
                 <>
                   <div className="password-strength">
                     <div
@@ -200,7 +216,7 @@ export default function Register() {
                 onChange={(e) => setConfirmPassword(e.target.value)}
               />
 
-              {confirmPassword && !passwordsMatch && (
+              {(confirmPassword || touched) && !passwordsMatch && (
                 <div className="error">
                   Passwords do not match
                 </div>
@@ -220,12 +236,19 @@ export default function Register() {
                 className="input"
                 value={userType}
                 onChange={(e) =>
-                  setUserType(e.target.value as "attendee" | "organizer")
+                  setUserType(e.target.value as "" | "attendee" | "organizer")
                 }
               >
+                <option value="" disabled>Select account type</option>
                 <option value="attendee">Attendee</option>
                 <option value="organizer">Organizer</option>
               </select>
+
+              {touched && !userType && (
+                <div className="error">
+                  Please select an account type
+                </div>
+              )}
 
               {userType === "organizer" && (
                 <>
@@ -238,6 +261,12 @@ export default function Register() {
                     value={company}
                     onChange={(e) => setCompany(e.target.value)}
                   />
+
+                  {touched && userType === "organizer" && !company.trim() && (
+                    <div className="error">
+                      Company name is required for organizers
+                    </div>
+                  )}
 
                   <label className="label" style={{ marginTop: 12 }}>
                     Website

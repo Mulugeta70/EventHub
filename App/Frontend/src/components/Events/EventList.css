@@ -784,3 +784,50 @@
   background: rgba(129, 140, 248, 0.1);
   color: #c4b5fd;
 }
+
+
+
+.fav-btn {
+  background: none;
+  border: none;
+  border-radius: 50%;
+  width: 30px;
+  height: 30px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  color: rgba(255, 255, 255, 0.35);
+  transition: all 0.25s ease;
+  padding: 0;
+}
+
+.fav-btn:hover {
+  color: #f87171;
+  transform: scale(1.15);
+}
+
+.fav-btn-active {
+  color: #f87171;
+}
+
+.fav-btn-active:hover {
+  color: #fca5a5;
+}
+
+.fav-btn:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+  transform: none;
+}
+
+/* Pop animation on toggle */
+@keyframes heartPop {
+  0% { transform: scale(1); }
+  40% { transform: scale(1.3); }
+  100% { transform: scale(1); }
+}
+
+.fav-btn-active svg {
+  animation: heartPop 0.35s ease;
+}

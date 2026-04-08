@@ -114,6 +114,8 @@ export default function EventList() {
   const [showTour, setShowTour] = useState(
     (location.state as any)?.showTour === true
   );
+  const [favoriteIds, setFavoriteIds] = useState<Set<string>>(new Set());
+  const [togglingFav, setTogglingFav] = useState<Set<string>>(new Set());
 
   useEffect(() => {
     function handleClick(e: MouseEvent) {
@@ -139,8 +141,20 @@ export default function EventList() {
       if (currentUser) {
         const ticketsRes = await request("/event/my-tickets/");
         if (ticketsRes.ok) setTickets(await ticketsRes.json());
+
+        // Load favorites from backend
+        try {
+          const favRes = await request("event/favorites/");
+          if (favRes.ok) {
+            const favData = await favRes.json();
+            setFavoriteIds(new Set(favData.map((f: any) => String(f.event_id || f.event || f.id))));
+          }
+        } catch {
+          setFavoriteIds(new Set());
+        }
       } else {
         setTickets([]);
+        setFavoriteIds(new Set());
       }
     } catch (err) {
       console.error("Error loading events:", err);
@@ -150,6 +164,51 @@ export default function EventList() {
   }
 
   useEffect(() => { loadEvents(); }, [currentUser]);
+
+  async function toggleFavorite(eventId: string) {
+    if (!currentUser) {
+      showToast("Please login to save events.", "error");
+      return;
+    }
+
+    const isFav = favoriteIds.has(eventId);
+    setTogglingFav(prev => new Set(prev).add(eventId));
+
+    // Optimistic update
+    setFavoriteIds(prev => {
+      const next = new Set(prev);
+      if (isFav) next.delete(eventId);
+      else next.add(eventId);
+      return next;
+    });
+
+    try {
+      if (isFav) {
+        const res = await request(`event/favorites/${eventId}/`, { method: "DELETE" });
+        if (!res.ok) throw new Error();
+        showToast("Removed from favorites");
+      } else {
+        const res = await request(`event/favorites/${eventId}/`, { method: "POST" });
+        if (!res.ok) throw new Error();
+        showToast("Saved to favorites!");
+      }
+    } catch {
+      // Revert on failure
+      setFavoriteIds(prev => {
+        const next = new Set(prev);
+        if (isFav) next.add(eventId);
+        else next.delete(eventId);
+        return next;
+      });
+      showToast("Failed to update favorite", "error");
+    } finally {
+      setTogglingFav(prev => {
+        const next = new Set(prev);
+        next.delete(eventId);
+        return next;
+      });
+    }
+  }
 
   const registeredEventIds = useMemo(() => {
     return new Set(tickets.map(t => String(t.event)));
@@ -309,7 +368,6 @@ export default function EventList() {
 
       <div className="filter-bar">
         <div className="filter-group">
-          {/* Category dropdown first */}
           <div className="cat-dropdown" ref={catRef}>
             <button
               className={`filter-btn cat-trigger ${category ? "active" : ""}`}
@@ -339,7 +397,6 @@ export default function EventList() {
             )}
           </div>
 
-          {/* Time filter pills — no "All" since category dropdown has "All Categories" */}
           {[
             { key: "this_week", label: "This Week" },
             { key: "this_month", label: "This Month" },
@@ -419,6 +476,7 @@ export default function EventList() {
             const hash = titleToHash(event.title);
             const glowHue = hash % 360;
             const bannerSvg = titleToBannerSvg(event.title);
+            const isFav = favoriteIds.has(String(event.id));
 
             return (
               <div
@@ -451,6 +509,20 @@ export default function EventList() {
                       )}
                     </span>
                     <div className="event-top-right">
+                      <button
+                        className={`fav-btn ${isFav ? "fav-btn-active" : ""}`}
+                        onClick={(e) => { e.preventDefault(); toggleFavorite(String(event.id)); }}
+                        disabled={togglingFav.has(String(event.id))}
+                        title={isFav ? "Remove from saved" : "Save event"}
+                      >
+                        <svg width="16" height="16" viewBox="0 0 24 24"
+                          fill={isFav ? "currentColor" : "none"}
+                          stroke="currentColor" strokeWidth="2"
+                          strokeLinecap="round" strokeLinejoin="round"
+                        >
+                          <path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z" />
+                        </svg>
+                      </button>
                       {isOwner && !isPast && (
                         <button
                           className="delete-btn-explore"

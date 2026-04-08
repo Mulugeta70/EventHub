@@ -35,6 +35,7 @@ export default function Navbar() {
             My Tickets
           </Link>
         )}
+        <Link to="/saved">Favorites</Link>
         {currentUser?.user_type === "organizer" && (
           <Link to="/create" className={pathname === "/create" ? "nav-active" : ""}>
             Create Event

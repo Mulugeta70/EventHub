@@ -63,17 +63,8 @@ export default function CreateEvent() {
       setMsg("Event must be at least 15 minutes in the future.");
       return;
     }
-    /*
-    if (diffMinutes > 60 * 24 * 2) {
-      setMsg("Event must be within 2 days.");
-      return;
-    }
-    */
-
+  
     try {
-
-      // Note: endpoint has no leading slash because API_BASE already
-      // ends with one — avoids the double-slash problem.
       const res = await request("event/create/", {
         method: "POST",
         headers: {

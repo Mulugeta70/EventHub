@@ -15,6 +15,9 @@ import About from "./components/Pages/About";
 import Terms from "./components/Pages/Terms";
 import Privacy from "./components/Pages/Privacy";
 import Notfound from "./components/Pages/Notfound";
+import ForgotPassword from "./components/Auth/ForgotPassword";
+import ResetPassword from "./components/Auth/ResetPassword";
+import SavedEvents from "./components/SavedEvents/SavedEvents";
 import "./App.css";
 
 function ScrollToTop() {
@@ -31,8 +34,11 @@ const knownRoutes = [
   "/event/:id",
   "/login",
   "/register",
+  "/forgot-password",
+  "/reset-password",
   "/create",
   "/tickets",
+  "/saved",
   "/profile",
   "/about",
   "/terms",
@@ -42,7 +48,6 @@ const knownRoutes = [
 export default function App() {
   const { currentUser } = useAuth();
   const location = useLocation();
-
   const isKnownRoute = knownRoutes.some(r => matchPath(r, location.pathname));
 
   return (
@@ -56,6 +61,8 @@ export default function App() {
           <Route path="/event/:id" element={<EventDetails />} />
           <Route path="/login" element={<Login />} />
           <Route path="/register" element={<Register />} />
+          <Route path="/forgot-password" element={!currentUser ? <ForgotPassword /> : <Navigate to="/explore" />} />
+          <Route path="/reset-password" element={!currentUser ? <ResetPassword /> : <Navigate to="/explore" />} />
           <Route
             path="/create"
             element={
@@ -67,6 +74,7 @@ export default function App() {
             }
           />
           <Route path="/tickets" element={currentUser ? <MyTickets /> : <Navigate to="/login" />} />
+          <Route path="/saved" element={currentUser ? <SavedEvents /> : <Navigate to="/login" />} />
           <Route path="/profile" element={currentUser ? <Profile /> : <Navigate to="/login" />} />
           <Route path="/about" element={<About />} />
           <Route path="/terms" element={<Terms />} />
@@ -78,3 +86,4 @@ export default function App() {
     </div>
   );
 }
+
