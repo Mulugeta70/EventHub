@@ -16,8 +16,8 @@
 
 ---
 
-<details>
-<summary><h2>🧑‍💻 Meet the Team</h2></summary>
+
+<h2>🧑‍💻 Meet the Team</h2>
 <br/>
 
 <div align="center">
@@ -27,7 +27,7 @@
 
 </div>
 
-</details>
+
 
 ---
 
@@ -69,6 +69,18 @@
 </table>
 </div>
 
+---
+
+## 🚀 Quick Start
+
+```bash
+# Frontend
+cd frontend && npm install && npm run dev        # → localhost:5173
+
+# Backend
+cd backend && pip install -r requirements.txt
+python manage.py migrate && python manage.py runserver  # → localhost:8000
+```
 ---
 
 ## 📋 Project Links
