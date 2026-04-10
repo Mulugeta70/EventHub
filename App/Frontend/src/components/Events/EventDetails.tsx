@@ -47,58 +47,6 @@ function getCountdown(datetime: string): string | null {
   return parts.join(" ");
 }
 
-function buildGoogleCalendarUrl(event: EventItem): string {
-  const start = new Date(event.datetime);
-  const end = new Date(start.getTime() + 2 * 60 * 60 * 1000);
-
-  const fmt = (d: Date) =>
-    d.toISOString().replace(/[-:]/g, "").replace(/\.\d{3}/, "");
-
-  const location = formatLocation(event.location_detail) || "Online";
-
-  const params = new URLSearchParams({
-    action: "TEMPLATE",
-    text: event.title,
-    dates: `${fmt(start)}/${fmt(end)}`,
-    details: event.description,
-    location,
-  });
-
-  return `https://calendar.google.com/calendar/render?${params.toString()}`;
-}
-
-function downloadIcsFile(event: EventItem) {
-  const start = new Date(event.datetime);
-  const end = new Date(start.getTime() + 2 * 60 * 60 * 1000);
-
-  const fmt = (d: Date) =>
-    d.toISOString().replace(/[-:]/g, "").replace(/\.\d{3}/, "");
-
-  const location = formatLocation(event.location_detail) || "Online";
-
-  const ics = [
-    "BEGIN:VCALENDAR",
-    "VERSION:2.0",
-    "PRODID:-//EventHub//EN",
-    "BEGIN:VEVENT",
-    `DTSTART:${fmt(start)}`,
-    `DTEND:${fmt(end)}`,
-    `SUMMARY:${event.title}`,
-    `DESCRIPTION:${event.description.replace(/\n/g, "\\n")}`,
-    `LOCATION:${location}`,
-    "END:VEVENT",
-    "END:VCALENDAR",
-  ].join("\r\n");
-
-  const blob = new Blob([ics], { type: "text/calendar;charset=utf-8" });
-  const url = URL.createObjectURL(blob);
-  const a = document.createElement("a");
-  a.href = url;
-  a.download = `${event.title.replace(/[^a-zA-Z0-9]/g, "_")}.ics`;
-  a.click();
-  URL.revokeObjectURL(url);
-}
-
 const REPORT_REASONS = [
   { key: "inappropriate", label: "Inappropriate content" },
   { key: "spam", label: "Spam or misleading" },
