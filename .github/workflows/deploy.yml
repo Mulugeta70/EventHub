@@ -1,0 +1,31 @@
+name: Deploy EventHub
+
+on:
+  push:
+    branches:
+      - main
+  workflow_dispatch:
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Deploy to VM over SSH
+        uses: appleboy/ssh-action@v1.0.3
+        with:
+          host: ${{ secrets.VM_HOST }}
+          username: ${{ secrets.VM_USER }}
+          key: ${{ secrets.VM_SSH_KEY }}
+          script: |
+            set -e
+
+            cd /home/alfredo_perry/team-project-cmpe202-01-spring2026-alpha
+            git pull origin main
+
+            cd App/Frontend
+            npm install
+            npm run build
+
+            sudo systemctl reload nginx
+            sudo systemctl restart eventhub-backend
