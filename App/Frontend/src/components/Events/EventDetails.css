@@ -66,37 +66,37 @@
 
 .details-action-bar {
   display: flex;
-  gap: 10px;
-  flex-wrap: wrap;
+  gap: 8px;
+  flex-wrap: nowrap;
   margin-top: 18px;
   margin-bottom: 18px;
 }
-
 
 .details-action-btn {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  gap: 14px;
+  gap: 6px;
+  flex: 1;
 
-  min-height: 42px;    
-  padding: 0 18px;       
-  border-radius: 12px;
+  min-height: 34px;    
+  padding: 0 12px;       
+  border-radius: 10px;
   border: 1.5px solid transparent;
-  font-size: 14px;         
+  font-size: 12px;         
   font-weight: 600;
   font-family: inherit;
   cursor: pointer;
   line-height: 1.2;
-  transition: all 0.2s ease;
   text-decoration: none;
+  white-space: nowrap;
 
   background: rgba(22, 31, 56, 0.72);
   backdrop-filter: blur(8px);
 
   box-shadow:
     inset 0 1px 0 rgba(255, 255, 255, 0.05),
-    0 6px 18px rgba(0, 0, 0, 0.15);
+    0 4px 12px rgba(0, 0, 0, 0.12);
 
   transition:
     transform 0.15s ease,
@@ -104,12 +104,11 @@
     border-color 0.15s ease;
 }
 
-
 .details-action-btn:hover {
   transform: translateY(-1px);
   box-shadow:
     inset 0 1px 0 rgba(255, 255, 255, 0.08),
-    0 8px 20px rgba(0, 0, 0, 0.18);
+    0 6px 16px rgba(0, 0, 0, 0.16);
 }
 
 .details-action-btn:active {
@@ -117,8 +116,8 @@
 }
 
 .details-action-btn svg {
-  width: 16px;
-  height: 16px;
+  width: 13px;
+  height: 13px;
   flex-shrink: 0;
 }
 
@@ -133,15 +132,15 @@
   box-shadow:
     inset 0 1px 0 rgba(120, 220, 255, 0.08),
     0 0 0 1px rgba(0, 181, 255, 0.08),
-    0 10px 28px rgba(0, 140, 255, 0.12);
+    0 6px 16px rgba(0, 140, 255, 0.1);
 }
 
 .calendar-btn:hover {
   border-color: rgba(88, 210, 255, 0.72);
   box-shadow:
     inset 0 1px 0 rgba(120, 220, 255, 0.12),
-    0 0 18px rgba(0, 181, 255, 0.18),
-    0 10px 28px rgba(0, 140, 255, 0.16);
+    0 0 14px rgba(0, 181, 255, 0.15),
+    0 6px 16px rgba(0, 140, 255, 0.14);
 }
 
 .ics-btn {
@@ -155,15 +154,15 @@
   box-shadow:
     inset 0 1px 0 rgba(210, 190, 255, 0.08),
     0 0 0 1px rgba(142, 111, 255, 0.08),
-    0 10px 28px rgba(130, 100, 255, 0.12);
+    0 6px 16px rgba(130, 100, 255, 0.1);
 }
 
 .ics-btn:hover {
   border-color: rgba(180, 155, 255, 0.72);
   box-shadow:
     inset 0 1px 0 rgba(220, 205, 255, 0.12),
-    0 0 18px rgba(142, 111, 255, 0.18),
-    0 10px 28px rgba(130, 100, 255, 0.16);
+    0 0 14px rgba(142, 111, 255, 0.15),
+    0 6px 16px rgba(130, 100, 255, 0.14);
 }
 
 .copy-btn {
@@ -177,34 +176,34 @@
   box-shadow:
     inset 0 1px 0 rgba(140, 255, 220, 0.08),
     0 0 0 1px rgba(0, 201, 140, 0.08),
-    0 10px 28px rgba(0, 170, 120, 0.12);
+    0 6px 16px rgba(0, 170, 120, 0.1);
 }
 
 .copy-btn:hover {
   border-color: rgba(84, 255, 190, 0.72);
   box-shadow:
     inset 0 1px 0 rgba(170, 255, 225, 0.12),
-    0 0 18px rgba(0, 201, 140, 0.18),
-    0 10px 28px rgba(0, 170, 120, 0.16);
+    0 0 14px rgba(0, 201, 140, 0.15),
+    0 6px 16px rgba(0, 170, 120, 0.14);
 }
 
 @media (max-width: 768px) {
   .details-action-bar {
-    gap: 14px;
-    margin-top: 28px;
-    margin-bottom: 28px;
+    gap: 6px;
+    margin-top: 16px;
+    margin-bottom: 16px;
   }
 
   .details-action-btn {
-    min-height: 60px;
-    padding: 0 24px;
-    font-size: 18px;
-    border-radius: 16px;
+    min-height: 36px;
+    padding: 0 10px;
+    font-size: 11px;
+    border-radius: 10px;
   }
 
   .details-action-btn svg {
-    width: 24px;
-    height: 24px;
+    width: 12px;
+    height: 12px;
   }
 }
 
@@ -338,81 +337,6 @@
   border-radius: 12px;
 }
 
-
-
-
-
-
-
-
-
-.details-actions {
-  display: flex;
-  gap: 10px;
-  flex-wrap: wrap;
-  margin-bottom: 18px;
-}
-
-.action-btn {
-  display: inline-flex;
-  align-items: center;
-  gap: 8px;
-  padding: 10px 16px;
-  border-radius: 10px;
-  font-size: 13px;
-  font-weight: 600;
-  font-family: inherit;
-  cursor: pointer;
-  transition: all 0.2s ease;
-  text-decoration: none;
-  border: 1px solid rgba(255, 255, 255, 0.12);
-  background: rgba(255, 255, 255, 0.06);
-  color: rgba(255, 255, 255, 0.85);
-}
-
-.action-btn:hover {
-  background: rgba(255, 255, 255, 0.1);
-  border-color: rgba(255, 255, 255, 0.2);
-  transform: translateY(-1px);
-}
-
-.calendar-btn {
-  background: rgba(56, 189, 248, 0.1);
-  border-color: rgba(56, 189, 248, 0.25);
-  color: #7dd3fc;
-}
-
-.calendar-btn:hover {
-  background: rgba(56, 189, 248, 0.18);
-  border-color: rgba(56, 189, 248, 0.4);
-}
-
-.ics-btn {
-  background: rgba(167, 139, 250, 0.1);
-  border-color: rgba(167, 139, 250, 0.25);
-  color: #c4b5fd;
-}
-
-.ics-btn:hover {
-  background: rgba(167, 139, 250, 0.18);
-  border-color: rgba(167, 139, 250, 0.4);
-}
-
-.share-btn {
-  background: rgba(74, 222, 128, 0.1);
-  border-color: rgba(74, 222, 128, 0.25);
-  color: #86efac;
-}
-
-.share-btn:hover {
-  background: rgba(74, 222, 128, 0.18);
-  border-color: rgba(74, 222, 128, 0.4);
-}
-
-
-
-
-
 /* ── Top Bar ── */
 .details-top-bar {
   display: flex;
@@ -442,6 +366,13 @@
   background: rgba(239, 68, 68, 0.12);
   border-color: rgba(239, 68, 68, 0.35);
   color: #ef4444;
+}
+
+.report-btn.reported {
+  color: var(--success);
+  opacity: 0.7;
+  cursor: default;
+  pointer-events: none;
 }
 
 /* ── Report Modal ── */

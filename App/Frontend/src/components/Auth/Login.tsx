@@ -12,20 +12,20 @@ export default function Login() {
   const nav = useNavigate();
   const location = useLocation();
   const isNewUser = (location.state as any)?.newUser === true;
-  
 
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [formError, setFormError] = useState<string | null>(null);
   const [loading, setLoading] = useState(false);
+  const [touched, setTouched] = useState(false);
 
   async function onSubmit(e: React.FormEvent) {
     e.preventDefault();
     setFormError(null);
+    setTouched(true);
 
-    if (!email.trim()) return setFormError("Email is required.");
-    if (!isValidEmail(email)) return setFormError("Enter a valid email.");
-    if (!password.trim()) return setFormError("Password is required.");
+    const valid = isValidEmail(email) && password.trim().length > 0;
+    if (!valid) return;
 
     try {
       setLoading(true);
@@ -51,7 +51,6 @@ export default function Login() {
     <div className="page-wrap">
       <div className="container">
         <div className="auth-shell card">
-
           <div className="auth-left">
             <div className="auth-badge">
               {isNewUser ? "Account created!" : "Welcome back"}
@@ -75,6 +74,12 @@ export default function Login() {
                 value={email}
                 onChange={(e) => setEmail(e.target.value)}
               />
+              {touched && !email.trim() && (
+                <div className="error">Email is required</div>
+              )}
+              {touched && email.trim() && !isValidEmail(email) && (
+                <div className="error">Enter a valid email</div>
+              )}
 
               <label className="label" style={{ marginTop: 12 }}>
                 Password
@@ -85,6 +90,9 @@ export default function Login() {
                 value={password}
                 onChange={(e) => setPassword(e.target.value)}
               />
+              {touched && !password.trim() && (
+                <div className="error">Password is required</div>
+              )}
 
               {formError && <div className="error">{formError}</div>}
 
@@ -98,12 +106,13 @@ export default function Login() {
               </button>
 
               <div className="auth-links">
+                <Link to="/forgot-password">Forgot password?</Link>
+                <span style={{ margin: "0 6px", color: "var(--subtle)" }}>·</span>
                 New here? <Link to="/register">Create an account</Link>
               </div>
 
             </form>
           </div>
-
         </div>
       </div>
     </div>
