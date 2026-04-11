@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useState, useRef, useEffect } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { useAuth } from "../../context/useAuth";
 import "./Auth.css";
@@ -31,6 +31,11 @@ function isValidWebsite(url: string) {
   }
 }
 
+const ACCOUNT_TYPES = [
+  { value: "attendee", label: "Attendee" },
+  { value: "organizer", label: "Organizer" },
+] as const;
+
 export default function Register() {
 
   const { register } = useAuth();
@@ -44,6 +49,8 @@ export default function Register() {
   const [confirmPassword, setConfirmPassword] = useState("");
 
   const [userType, setUserType] = useState<"" | "attendee" | "organizer">("");
+  const [dropdownOpen, setDropdownOpen] = useState(false);
+  const dropdownRef = useRef<HTMLDivElement>(null);
 
   const [company, setCompany] = useState("");
   const [website, setWebsite] = useState("");
@@ -58,14 +65,23 @@ export default function Register() {
   const passwordsMatch =
     password.length > 0 && password === confirmPassword;
 
+  // Close dropdown on outside click
+  useEffect(() => {
+    function handleClick(e: MouseEvent) {
+      if (dropdownRef.current && !dropdownRef.current.contains(e.target as Node)) {
+        setDropdownOpen(false);
+      }
+    }
+    document.addEventListener("mousedown", handleClick);
+    return () => document.removeEventListener("mousedown", handleClick);
+  }, []);
+
   async function onSubmit(e: React.FormEvent) {
 
     e.preventDefault();
     setFormError(null);
     setTouched(true);
 
-    // Validate before hitting the API — inline errors show per field,
-    // so we just bail out here without setting formError
     const valid =
       isValidName(firstName) &&
       isValidName(lastName) &&
@@ -110,6 +126,7 @@ export default function Register() {
   }
 
   const passwordStrength = Object.values(pass).filter(Boolean).length;
+  const selectedType = ACCOUNT_TYPES.find((t) => t.value === userType);
 
   return (
     <div className="page-wrap">
@@ -232,17 +249,61 @@ export default function Register() {
                 Account Type
               </label>
 
-              <select
-                className="input"
-                value={userType}
-                onChange={(e) =>
-                  setUserType(e.target.value as "" | "attendee" | "organizer")
-                }
-              >
-                <option value="" disabled>Select account type</option>
-                <option value="attendee">Attendee</option>
-                <option value="organizer">Organizer</option>
-              </select>
+              {/* Custom dropdown */}
+              <div className="type-dropdown" ref={dropdownRef}>
+                <button
+                  type="button"
+                  className={`type-dropdown-trigger${dropdownOpen ? " open" : ""}`}
+                  onClick={() => setDropdownOpen((v) => !v)}
+                >
+                  <span className="type-dropdown-value">
+                    {selectedType ? (
+                      selectedType.label
+                    ) : (
+                      <span className="type-dropdown-placeholder">Select account type</span>
+                    )}
+                  </span>
+
+                  <svg
+                    className={`type-dropdown-chevron${dropdownOpen ? " rotated" : ""}`}
+                    width="16"
+                    height="16"
+                    viewBox="0 0 16 16"
+                    fill="none"
+                  >
+                    <path
+                      d="M4 6l4 4 4-4"
+                      stroke="currentColor"
+                      strokeWidth="1.5"
+                      strokeLinecap="round"
+                      strokeLinejoin="round"
+                    />
+                  </svg>
+                </button>
+
+                {dropdownOpen && (
+                  <div className="type-dropdown-menu">
+                    {ACCOUNT_TYPES.map((t) => (
+                      <button
+                        key={t.value}
+                        type="button"
+                        className={`type-dropdown-item${userType === t.value ? " selected" : ""}`}
+                        onClick={() => {
+                          setUserType(t.value);
+                          setDropdownOpen(false);
+                        }}
+                      >
+                        <span className="type-dropdown-item-label">{t.label}</span>
+                        {userType === t.value && (
+                          <svg className="type-dropdown-check" width="14" height="14" viewBox="0 0 16 16" fill="none">
+                            <path d="M3 8.5l3.5 3.5 6.5-7" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
+                          </svg>
+                        )}
+                      </button>
+                    ))}
+                  </div>
+                )}
+              </div>
 
               {touched && !userType && (
                 <div className="error">
