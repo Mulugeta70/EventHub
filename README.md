@@ -22,7 +22,7 @@
 
 <div align="center">
 
-| <img src="https://img.shields.io/badge/Mulugeta_Girmay-302b63?style=for-the-badge" /> | <img src="https://img.shields.io/badge/Vicki_Liang-302b63?style=for-the-badge" /> | <img src="https://img.shields.io/badge/Owen_Semersky-302b63?style=for-the-badge" /> | <img src="https://img.shields.io/badge/Alfredo_Perry-302b63?style=for-the-badge" /> |
+| <a href="https://github.com/Mulugeta70"> <img src="https://img.shields.io/badge/Mulugeta_Girmay-302b63?style=for-the-badge" /> </a> | <a href="https://github.com/viliang"> <img src="https://img.shields.io/badge/Vicki_Liang-302b63?style=for-the-badge" /> </a> | <a href="https://github.com/owens-005"> <img src="https://img.shields.io/badge/Owen_Semersky-302b63?style=for-the-badge" /> </a> | <a href="https://github.com/Alfredoperry14"> <img src="https://img.shields.io/badge/Alfredo_Perry-302b63?style=for-the-badge" /> </a> |
 |:---:|:---:|:---:|:---:|
 
 </div>
