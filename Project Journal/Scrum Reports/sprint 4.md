@@ -1,5 +1,5 @@
 # Sprint 4 – Weekly Scrum Report  
-**Scrum Master:** Mulugeta Girmay
+**Scrum Master:** Owen Semersky
 
 ## Week 1  
 **Date:** 3/27 - 4/2
@@ -48,13 +48,36 @@
 - Category implementation blocked during DB migration  
 
 ## Week 2  
-**Date:** 4/3 - 4/9
+**Date:** 4/3 - 4/9  
 
 ### 1. What tasks did I work on / complete?  
- - No major tasks completed this week. Attended the team sync meeting to align on next steps and discuss priorities for the upcoming work.
 
-### 2. What am I planning to work on next?  
- - Begin working on the wireframes, Figma designs, and system diagrams.
+**Owen:**  
+- Minor code refactoring
 
-### 3. What tasks are blocked?  
- - No blockers at this time.
+**Alfredo:**  
+- Added application to the domain, established deployment workflow
+
+**Mulugeta:**  
+- UI fixes, started working on Figma wireframes
+    
+**Vicki:**  
+- Finalized calendar implementation
+    
+### 2. What am I planning to work on next?
+
+**Vicki:**  
+- Testing and final artifacts  
+
+**Alfredo:**  
+- Testing and final artifacts  
+
+**Mulugeta:**  
+- Testing and final artifacts  
+
+**Owen:**  
+- Testing and final artifacts  
+
+### 3. What tasks are blocked?
+
+None  
