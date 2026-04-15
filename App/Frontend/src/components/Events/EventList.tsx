@@ -6,6 +6,7 @@ import { request } from "../../api/api";
 import { titleToHash, titleToBannerSvg, titleToIcon } from "../Utils/generativeBanner";
 import "./EventList.css";
 import Tour from "../Tour/Tour";
+import PaymentModal from "../Payment/PaymentModal";
 
 function formatLocation(loc: EventItem["location_detail"]): string {
   if (!loc) return "";
@@ -117,6 +118,10 @@ export default function EventList() {
   const [favoriteIds, setFavoriteIds] = useState<Set<string>>(new Set());
   const [togglingFav, setTogglingFav] = useState<Set<string>>(new Set());
 
+  // Added for paid-event fake payment flow
+  const [showPayment, setShowPayment] = useState(false);
+  const [selectedPaidEvent, setSelectedPaidEvent] = useState<EventItem | null>(null);
+
   useEffect(() => {
     function handleClick(e: MouseEvent) {
       if (catRef.current && !catRef.current.contains(e.target as Node)) {
@@ -132,6 +137,25 @@ export default function EventList() {
     setTimeout(() => setToast(null), 3000);
   }
 
+  function getEventPrice(event: EventItem): number {
+    if (event.price !== undefined && event.price !== null) {
+      return Number(event.price) || 0;
+    }
+
+    const savedDemoPrice = localStorage.getItem(`demo_price_${event.id}`);
+    if (savedDemoPrice !== null) {
+      const parsed = parseFloat(savedDemoPrice);
+      return isNaN(parsed) ? 0 : parsed;
+    }
+
+    return 0;
+  }
+
+  function openPayment(event: EventItem) {
+    setSelectedPaidEvent(event);
+    setShowPayment(true);
+  }
+
   async function loadEvents() {
     try {
       const res = await request("event/all/");
@@ -142,7 +166,6 @@ export default function EventList() {
         const ticketsRes = await request("/event/my-tickets/");
         if (ticketsRes.ok) setTickets(await ticketsRes.json());
 
-        // Load favorites from backend
         try {
           const favRes = await request("event/favorites/");
           if (favRes.ok) {
@@ -174,7 +197,6 @@ export default function EventList() {
     const isFav = favoriteIds.has(eventId);
     setTogglingFav(prev => new Set(prev).add(eventId));
 
-    // Optimistic update
     setFavoriteIds(prev => {
       const next = new Set(prev);
       if (isFav) next.delete(eventId);
@@ -193,7 +215,6 @@ export default function EventList() {
         showToast("Saved to favorites!");
       }
     } catch {
-      // Revert on failure
       setFavoriteIds(prev => {
         const next = new Set(prev);
         if (isFav) next.add(eventId);
@@ -268,7 +289,7 @@ export default function EventList() {
         return;
       }
       showToast("Successfully registered!");
-      loadEvents();
+      await loadEvents();
     } catch (err) {
       console.error("Registration error:", err);
       showToast("Registration failed", "error");
@@ -280,7 +301,7 @@ export default function EventList() {
       const res = await request(`/event/unregister/${eventId}/`, { method: "POST" });
       if (!res.ok) { showToast("Failed to unregister", "error"); return; }
       showToast("Successfully unregistered!");
-      loadEvents();
+      await loadEvents();
     } catch (err) {
       console.error("Unregister error:", err);
       showToast("Failed to unregister", "error");
@@ -322,6 +343,26 @@ export default function EventList() {
 
   return (
     <div className="event-page">
+      {showPayment && selectedPaidEvent && (
+        <PaymentModal
+          event={{
+            id: String(selectedPaidEvent.id),
+            title: selectedPaidEvent.title,
+            datetime: selectedPaidEvent.datetime,
+            price: getEventPrice(selectedPaidEvent),
+          }}
+          onClose={() => {
+            setShowPayment(false);
+            setSelectedPaidEvent(null);
+          }}
+          onSuccess={async () => {
+            await register(String(selectedPaidEvent.id));
+            setShowPayment(false);
+            setSelectedPaidEvent(null);
+          }}
+        />
+      )}
+
       {showTour && <Tour onComplete={() => setShowTour(false)} />}
 
       {toast && (
@@ -477,6 +518,8 @@ export default function EventList() {
             const glowHue = hash % 360;
             const bannerSvg = titleToBannerSvg(event.title);
             const isFav = favoriteIds.has(String(event.id));
+            const price = getEventPrice(event);
+            const isFree = price === 0;
 
             return (
               <div
@@ -554,9 +597,9 @@ export default function EventList() {
                     ) : !currentUser ? (
                       <button
                         className="btn-action primary"
-                        onClick={() => showToast("Please login or sign up to register for this event.", "error")}
+                        onClick={() => showToast("Please login or sign up to continue.", "error")}
                       >
-                        Register
+                        {isFree ? "Register" : `Buy Ticket · $${price.toFixed(2)}`}
                       </button>
                     ) : isOwner ? (
                       <span className="event-ended-text">Your event</span>
@@ -567,10 +610,16 @@ export default function EventList() {
                     ) : (
                       <button
                         className="btn-action primary"
-                        onClick={() => register(String(event.id))}
+                        onClick={() => {
+                          if (isFree) {
+                            register(String(event.id));
+                          } else {
+                            openPayment(event);
+                          }
+                        }}
                         disabled={isFull}
                       >
-                        {isFull ? "Event Full" : "Register"}
+                        {isFull ? "Event Full" : isFree ? "Register" : `Buy Ticket · $${price.toFixed(2)}`}
                       </button>
                     )}
                     <Link to={`/event/${event.id}`} className="btn-action secondary">

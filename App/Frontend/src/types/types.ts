@@ -30,6 +30,8 @@ export interface EventItem {
   capacity: number;
   remaining_capacity: number;
   organizer_id: number;
+  price?: number;       
+  is_free?: boolean;  
 }
 
 export interface Ticket {

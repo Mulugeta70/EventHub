@@ -1,6 +1,7 @@
 import { useState, useRef, useEffect } from "react";
 import { Link, useLocation } from "react-router-dom";
 import { useAuth } from "../../context/useAuth";
+import EventHubLogo from "../EventHubLogo/EventHubLogo";
 import "./Navbar.css";
 
 export default function Navbar() {
@@ -25,7 +26,6 @@ export default function Navbar() {
     setMenuOpen(false);
   }, [pathname]);
 
-  // Lock body scroll when mobile menu is open
   useEffect(() => {
     document.body.style.overflow = menuOpen ? "hidden" : "";
     return () => { document.body.style.overflow = ""; };
@@ -34,7 +34,8 @@ export default function Navbar() {
   return (
     <nav className="navbar">
       <div className="nav-left">
-        <Link to="/" className="logo">EventHub</Link>
+        <Link to="/" className="logo"> <EventHubLogo size={28} />
+              </Link>
 
         {/* Desktop links */}
         <div className="nav-links-desktop">
@@ -93,7 +94,6 @@ export default function Navbar() {
           )}
         </div>
 
-        {/* Hamburger button — mobile only */}
         <button
           className={`hamburger ${menuOpen ? "open" : ""}`}
           onClick={() => setMenuOpen(!menuOpen)}
@@ -103,7 +103,7 @@ export default function Navbar() {
         </button>
       </div>
 
-      {/* Mobile overlay menu */}
+   
       {menuOpen && <div className="mobile-overlay" onClick={() => setMenuOpen(false)} />}
       <div className={`mobile-menu ${menuOpen ? "open" : ""}`}>
         <Link to="/explore" className={pathname === "/explore" ? "nav-active" : ""}>Explore</Link>
