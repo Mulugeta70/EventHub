@@ -1,5 +1,3 @@
-import React from "react";
-
 const EventHubLogo = ({ size = 32, showText = true, className = "" }) => {
   const iconWidth = size;
   const iconHeight = size * 1.3;
