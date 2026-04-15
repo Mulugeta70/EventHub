@@ -1,4 +1,4 @@
- .event-page {
+.event-page {
   display: flex;
   flex-direction: column;
   gap: 18px;
@@ -121,6 +121,8 @@
 }
 
 .event-card {
+  display: flex;
+  flex-direction: column;
   padding: 18px 18px 16px;
   border-radius: 18px;
   background: linear-gradient(180deg, rgba(255, 255, 255, 0.09), rgba(255, 255, 255, 0.05));
@@ -207,6 +209,10 @@
   color: rgba(255, 255, 255, 0.72);
   line-height: 1.5;
   min-height: 44px;
+  display: -webkit-box;
+  -webkit-line-clamp: 3;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
 }
 
 .meta {
@@ -251,10 +257,18 @@
   background: linear-gradient(90deg, var(--brand), var(--brand2));
 }
 
+.event-body {
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+  padding-top: 14px;
+}
+
 .event-actions {
   display: flex;
   gap: 12px;
-  margin-top: 16px;
+  margin-top: auto;
+  padding-top: 16px;
 }
 
 .btn-action {
@@ -270,6 +284,7 @@
   border: 1px solid rgba(255, 255, 255, 0.16);
   background: rgba(255, 255, 255, 0.06);
   color: rgba(255, 255, 255, 0.92);
+  font-family: 'Times New Roman', Times, serif;
 }
 
 .btn-action.primary {
@@ -655,8 +670,6 @@
   z-index: 1;
 }
 
-.event-body { padding-top: 14px; }
-
 /* ── Skeleton Loading ── */
 @keyframes shimmer {
   0% { background-position: -400px 0; }
@@ -710,8 +723,6 @@
 
 .animated-count.count-down { color: #f87171; transform: scale(1.2); }
 .animated-count.count-up { color: #4ade80; transform: scale(1.2); }
-
-
 
 .filter-bar {
   display: flex;
@@ -785,8 +796,6 @@
   color: #c4b5fd;
 }
 
-
-
 .fav-btn {
   background: none;
   border: none;
@@ -830,4 +839,16 @@
 
 .fav-btn-active svg {
   animation: heartPop 0.35s ease;
+}
+
+/* ── Full badge ── */
+.badge-full {
+  background: rgba(239, 68, 68, 0.2) !important;
+  border-color: rgba(239, 68, 68, 0.4) !important;
+  color: #fca5a5 !important;
+}
+
+.btn-action.primary:disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
 }
