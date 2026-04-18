@@ -1,7 +1,21 @@
-import { useMemo, useState, useEffect } from "react";
+import { useMemo, useState, useEffect, useRef } from "react";
 import { useAuth } from "../../context/useAuth";
 import { request } from "../../api/api";
 import "./CreateEvent.css";
+
+const CATEGORIES = [
+  { value: "Social", label: "Social & Community" },
+  { value: "Education", label: "Education & Learning" },
+  { value: "Professional", label: "Professional & Business" },
+  { value: "Arts", label: "Arts & Creativity" },
+  { value: "Health", label: "Health & Wellness" },
+  { value: "Entertainment", label: "Entertainment & Hobbies" },
+  { value: "Outdoor", label: "Outdoor & Adventure" },
+  { value: "Volunteering", label: "Volunteering & Causes" },
+  { value: "Markets", label: "Markets & Food" },
+  { value: "Family", label: "Family & Kids" },
+  { value: "Other", label: "Other" },
+];
 
 export default function CreateEvent() {
 
@@ -17,7 +31,11 @@ export default function CreateEvent() {
   const [zipcode, setZipcode] = useState("");
   const [capacity, setCapacity] = useState(25);
   const [category, setCategory] = useState("");
+  const [price, setPrice] = useState("");
   const [msg, setMsg] = useState<string | null>(null);
+
+  const [catOpen, setCatOpen] = useState(false);
+  const catRef = useRef<HTMLDivElement>(null);
 
   const isOrganizer = useMemo(
     () => currentUser?.user_type === "organizer",
@@ -30,13 +48,28 @@ export default function CreateEvent() {
     setDatetime(now.toISOString().slice(0, 16));
   }, []);
 
-  // Build a display string for the preview card
+  // Close dropdown on outside click
+  useEffect(() => {
+    function handleClick(e: MouseEvent) {
+      if (catRef.current && !catRef.current.contains(e.target as Node)) {
+        setCatOpen(false);
+      }
+    }
+    document.addEventListener("mousedown", handleClick);
+    return () => document.removeEventListener("mousedown", handleClick);
+  }, []);
+
+  const categoryLabel = CATEGORIES.find((c) => c.value === category)?.label || "";
+
   const locationPreview = useMemo(() => {
     const parts = [locationName, address, city, state, zipcode].filter(
       (p) => p.trim() !== ""
     );
     return parts.join(", ") || "Online / Address";
   }, [locationName, address, city, state, zipcode]);
+
+  const priceNum = price ? parseFloat(price) : 0;
+  const isFree = !priceNum || priceNum === 0;
 
   async function handleSubmit(e: React.FormEvent) {
 
@@ -49,8 +82,18 @@ export default function CreateEvent() {
       return;
     }
 
+    if (!category) {
+      setMsg("Please select a category.");
+      return;
+    }
+
     if (capacity < 1) {
       setMsg("Capacity must be at least 1.");
+      return;
+    }
+
+    if (price && (isNaN(parseFloat(price)) || parseFloat(price) < 0)) {
+      setMsg("Price must be a valid amount ($0 or more).");
       return;
     }
 
@@ -63,17 +106,8 @@ export default function CreateEvent() {
       setMsg("Event must be at least 15 minutes in the future.");
       return;
     }
-    /*
-    if (diffMinutes > 60 * 24 * 2) {
-      setMsg("Event must be within 2 days.");
-      return;
-    }
-    */
-
+  
     try {
-
-      // Note: endpoint has no leading slash because API_BASE already
-      // ends with one — avoids the double-slash problem.
       const res = await request("event/create/", {
         method: "POST",
         headers: {
@@ -89,7 +123,8 @@ export default function CreateEvent() {
           state: state.trim(),
           zipcode: zipcode.trim(),
           capacity,
-          category // Needs no trimming, is predetermined
+          category,
+          price: price ? parseFloat(price) : 0,
         })
       });
 
@@ -114,6 +149,16 @@ export default function CreateEvent() {
         throw new Error(errorMsg);
       }
 
+      try {
+        const created = await res.json();
+        const newId = created.id ?? created.event_id;
+        if (newId && priceNum > 0) {
+          localStorage.setItem(`demo_price_${newId}`, String(priceNum));
+        }
+      } catch {
+        // res.json() might fail if already consumed — that's ok
+      }
+
       setMsg("Event created successfully!");
 
       setTitle("");
@@ -130,6 +175,7 @@ export default function CreateEvent() {
       setZipcode("");
       setCapacity(25);
       setCategory("");
+      setPrice("");
 
       setTimeout(() => setMsg(null), 2000);
 
@@ -208,31 +254,67 @@ export default function CreateEvent() {
               />
             </label>
 
-            <label className="field">
+            {/* ── Custom Category Dropdown ── */}
+            <div className="field">
               <span>Category</span>
-              <select
-                className="custom-drop"
-                value={category}
-                onChange={(e) =>
-                  setCategory(e.target.value)
-                }
-                required
-              >
-                <option className="dropdown-item" value="" hidden>Select a category...</option>
-                <option className="dropdown-item" value="Social">Social & Community</option>
-                <option className="dropdown-item" value="Education">Education & Learning</option>
-                <option className="dropdown-item" value="Professional">Professional & Business</option>
-                <option className="dropdown-item" value="Arts">Arts & Creativity</option>
-                <option className="dropdown-item" value="Health">Health & Wellness</option>
-                <option className="dropdown-item" value="Entertainment">Entertainment & Hobbies</option>
-                <option className="dropdown-item" value="Outdoor">Outdoor & Adventure</option>
-                <option className="dropdown-item" value="Volunteering">Volunteering & Causes</option>
-                <option className="dropdown-item" value="Markets">Markets & Food</option>
-                <option className="dropdown-item" value="Family">Family & Kids</option>
-                <option className="dropdown-item" value="Other">Other</option>
-            </select>
-            </label>
+              <div className="cat-dropdown" ref={catRef}>
+                <button
+                  type="button"
+                  className={`cat-trigger-create ${catOpen ? "cat-trigger-open" : ""} ${category ? "cat-trigger-selected" : ""}`}
+                  onClick={() => setCatOpen((o) => !o)}
+                >
+                  {categoryLabel || "Select a category..."}
+                  <svg
+                    className={`cat-chevron ${catOpen ? "cat-chevron-open" : ""}`}
+                    width="12" height="12" viewBox="0 0 24 24"
+                    fill="none" stroke="currentColor" strokeWidth="2.5"
+                    strokeLinecap="round" strokeLinejoin="round"
+                  >
+                    <polyline points="6 9 12 15 18 9" />
+                  </svg>
+                </button>
 
+                {catOpen && (
+                  <div className="cat-menu">
+                    {CATEGORIES.map((c) => (
+                      <button
+                        key={c.value}
+                        type="button"
+                        className={`cat-option ${category === c.value ? "cat-option-active" : ""}`}
+                        onClick={() => {
+                          setCategory(c.value);
+                          setCatOpen(false);
+                        }}
+                      >
+                        {c.label}
+                      </button>
+                    ))}
+                  </div>
+                )}
+              </div>
+            </div>
+
+          </div>
+
+          {/* ── Ticket Pricing ── */}
+          <div className="row">
+            <label className="field">
+              <span>Ticket Price ($)</span>
+              <input
+                type="number"
+                min={0}
+                step={0.01}
+                placeholder="0.00"
+                value={price}
+                onChange={(e) => setPrice(e.target.value)}
+              />
+              <span className="form-hint">
+                {isFree
+                  ? "Free event — attendees can register at no cost"
+                  : `Paid event — attendees will be charged $${priceNum.toFixed(2)}`
+                }
+              </span>
+            </label>
           </div>
 
           {/* ── Location Fields ── */}
@@ -333,6 +415,17 @@ export default function CreateEvent() {
               <div>
                 <span className="meta-label">Capacity</span>
                 <span className="meta-value">{capacity}</span>
+              </div>
+
+              <div>
+                <span className="meta-label">Price</span>
+                <span className="meta-value">
+                  {isFree ? (
+                    <span style={{ color: "#34d399", fontWeight: 600 }}>Free</span>
+                  ) : (
+                    <span style={{ color: "#38bdf8", fontWeight: 600 }}>${priceNum.toFixed(2)}</span>
+                  )}
+                </span>
               </div>
 
             </div>

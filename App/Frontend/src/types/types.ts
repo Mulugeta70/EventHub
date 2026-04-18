@@ -1,6 +1,7 @@
 export type Role = "attendee" | "organizer";
 
 export interface User {
+  created_at: string | number | Date;
   id: number;
   email: string;
   first_name: string;
@@ -29,6 +30,8 @@ export interface EventItem {
   capacity: number;
   remaining_capacity: number;
   organizer_id: number;
+  price?: number;       
+  is_free?: boolean;  
 }
 
 export interface Ticket {

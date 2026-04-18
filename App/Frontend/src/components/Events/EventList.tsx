@@ -6,6 +6,7 @@ import { request } from "../../api/api";
 import { titleToHash, titleToBannerSvg, titleToIcon } from "../Utils/generativeBanner";
 import "./EventList.css";
 import Tour from "../Tour/Tour";
+import PaymentModal from "../Payment/PaymentModal";
 
 function formatLocation(loc: EventItem["location_detail"]): string {
   if (!loc) return "";
@@ -77,23 +78,22 @@ function SkeletonCard() {
   );
 }
 
-type FilterType = "all" | "this_week" | "this_month" | "online" | "in_person" | 
-"Social" | "Education" | "Professional" | "Arts" | "Health" | "Entertainment" | 
-"Outdoor" | "Volunteering" | "Markets" | "Family" | "Other" | "AllCat";
+type FilterType = "all" | "this_week" | "this_month" | "online" | "in_person";
 
-/*
-Social & Community => social
-Education & Learning => education
-Professional & Business => professional
-Arts & Creativity => arts
-Health & Wellness => health
-Entertainment & Hobbies => entertainment
-Outdoor & Adventure => outdoor
-Volunteering & Causes => volunteering
-Markets & Food => markets
-Family & Kids => family
-Other => other
-*/
+const CATEGORIES = [
+  { key: "", label: "All Categories" },
+  { key: "Social", label: "Social & Community" },
+  { key: "Education", label: "Education & Learning" },
+  { key: "Professional", label: "Professional & Business" },
+  { key: "Arts", label: "Arts & Creativity" },
+  { key: "Health", label: "Health & Wellness" },
+  { key: "Entertainment", label: "Entertainment & Hobbies" },
+  { key: "Outdoor", label: "Outdoor & Adventure" },
+  { key: "Volunteering", label: "Volunteering & Causes" },
+  { key: "Markets", label: "Markets & Food" },
+  { key: "Family", label: "Family & Kids" },
+  { key: "Other", label: "Other" },
+];
 
 export default function EventList() {
   const { currentUser } = useAuth();
@@ -104,6 +104,8 @@ export default function EventList() {
   const [tickets, setTickets] = useState<Ticket[]>([]);
   const [query, setQuery] = useState("");
   const [category, setCategory] = useState("");
+  const [catOpen, setCatOpen] = useState(false);
+  const catRef = useRef<HTMLDivElement>(null);
   const [loading, setLoading] = useState(true);
   const [toast, setToast] = useState<{ message: string; type: "success" | "error" } | null>(null);
   const [deletingEvent, setDeletingEvent] = useState<EventItem | null>(null);
@@ -113,10 +115,45 @@ export default function EventList() {
   const [showTour, setShowTour] = useState(
     (location.state as any)?.showTour === true
   );
+  const [favoriteIds, setFavoriteIds] = useState<Set<string>>(new Set());
+  const [togglingFav, setTogglingFav] = useState<Set<string>>(new Set());
+
+  // Added for paid-event fake payment flow
+  const [showPayment, setShowPayment] = useState(false);
+  const [selectedPaidEvent, setSelectedPaidEvent] = useState<EventItem | null>(null);
+
+  useEffect(() => {
+    function handleClick(e: MouseEvent) {
+      if (catRef.current && !catRef.current.contains(e.target as Node)) {
+        setCatOpen(false);
+      }
+    }
+    document.addEventListener("mousedown", handleClick);
+    return () => document.removeEventListener("mousedown", handleClick);
+  }, []);
 
   function showToast(message: string, type: "success" | "error" = "success") {
     setToast({ message, type });
     setTimeout(() => setToast(null), 3000);
+  }
+
+  function getEventPrice(event: EventItem): number {
+    if (event.price !== undefined && event.price !== null) {
+      return Number(event.price) || 0;
+    }
+
+    const savedDemoPrice = localStorage.getItem(`demo_price_${event.id}`);
+    if (savedDemoPrice !== null) {
+      const parsed = parseFloat(savedDemoPrice);
+      return isNaN(parsed) ? 0 : parsed;
+    }
+
+    return 0;
+  }
+
+  function openPayment(event: EventItem) {
+    setSelectedPaidEvent(event);
+    setShowPayment(true);
   }
 
   async function loadEvents() {
@@ -128,8 +165,19 @@ export default function EventList() {
       if (currentUser) {
         const ticketsRes = await request("/event/my-tickets/");
         if (ticketsRes.ok) setTickets(await ticketsRes.json());
+
+        try {
+          const favRes = await request("event/favorites/");
+          if (favRes.ok) {
+            const favData = await favRes.json();
+            setFavoriteIds(new Set(favData.map((f: any) => String(f.event_id || f.event || f.id))));
+          }
+        } catch {
+          setFavoriteIds(new Set());
+        }
       } else {
         setTickets([]);
+        setFavoriteIds(new Set());
       }
     } catch (err) {
       console.error("Error loading events:", err);
@@ -139,6 +187,49 @@ export default function EventList() {
   }
 
   useEffect(() => { loadEvents(); }, [currentUser]);
+
+  async function toggleFavorite(eventId: string) {
+    if (!currentUser) {
+      showToast("Please login to save events.", "error");
+      return;
+    }
+
+    const isFav = favoriteIds.has(eventId);
+    setTogglingFav(prev => new Set(prev).add(eventId));
+
+    setFavoriteIds(prev => {
+      const next = new Set(prev);
+      if (isFav) next.delete(eventId);
+      else next.add(eventId);
+      return next;
+    });
+
+    try {
+      if (isFav) {
+        const res = await request(`event/favorites/${eventId}/`, { method: "DELETE" });
+        if (!res.ok) throw new Error();
+        showToast("Removed from favorites");
+      } else {
+        const res = await request(`event/favorites/${eventId}/`, { method: "POST" });
+        if (!res.ok) throw new Error();
+        showToast("Saved to favorites!");
+      }
+    } catch {
+      setFavoriteIds(prev => {
+        const next = new Set(prev);
+        if (isFav) next.add(eventId);
+        else next.delete(eventId);
+        return next;
+      });
+      showToast("Failed to update favorite", "error");
+    } finally {
+      setTogglingFav(prev => {
+        const next = new Set(prev);
+        next.delete(eventId);
+        return next;
+      });
+    }
+  }
 
   const registeredEventIds = useMemo(() => {
     return new Set(tickets.map(t => String(t.event)));
@@ -162,13 +253,7 @@ export default function EventList() {
     }
 
     if (category) {
-      list = list.filter(e => {
-        console.log("CATEGORY FILTER")
-        if (category === "AllCat") {
-          return list;
-        }
-        return e.category === category;
-      });
+      list = list.filter(e => e.category === category);
     }
 
     if (activeFilter === "this_week") {
@@ -183,9 +268,10 @@ export default function EventList() {
       list = list.filter(e => e.location_detail && e.location_detail.title.toLowerCase() !== "online");
     }
     return list;
-  }, [events, query, activeFilter, showPast]);
+  }, [events, query, activeFilter, showPast, category]);
 
   const pastCount = useMemo(() => events.filter(e => new Date(e.datetime) < now).length, [events]);
+  const activeCategory = CATEGORIES.find(c => c.key === category);
 
   async function register(eventId: string) {
     if (!currentUser) { navigate("/login"); return; }
@@ -203,7 +289,7 @@ export default function EventList() {
         return;
       }
       showToast("Successfully registered!");
-      loadEvents();
+      await loadEvents();
     } catch (err) {
       console.error("Registration error:", err);
       showToast("Registration failed", "error");
@@ -215,7 +301,7 @@ export default function EventList() {
       const res = await request(`/event/unregister/${eventId}/`, { method: "POST" });
       if (!res.ok) { showToast("Failed to unregister", "error"); return; }
       showToast("Successfully unregistered!");
-      loadEvents();
+      await loadEvents();
     } catch (err) {
       console.error("Unregister error:", err);
       showToast("Failed to unregister", "error");
@@ -257,6 +343,26 @@ export default function EventList() {
 
   return (
     <div className="event-page">
+      {showPayment && selectedPaidEvent && (
+        <PaymentModal
+          event={{
+            id: String(selectedPaidEvent.id),
+            title: selectedPaidEvent.title,
+            datetime: selectedPaidEvent.datetime,
+            price: getEventPrice(selectedPaidEvent),
+          }}
+          onClose={() => {
+            setShowPayment(false);
+            setSelectedPaidEvent(null);
+          }}
+          onSuccess={async () => {
+            await register(String(selectedPaidEvent.id));
+            setShowPayment(false);
+            setSelectedPaidEvent(null);
+          }}
+        />
+      )}
+
       {showTour && <Tour onComplete={() => setShowTour(false)} />}
 
       {toast && (
@@ -301,13 +407,38 @@ export default function EventList() {
         />
       </div>
 
-      <span className="field">Time</span>
-
-      {/* Filter Buttons */}
-      <div className="filters">
+      <div className="filter-bar">
         <div className="filter-group">
+          <div className="cat-dropdown" ref={catRef}>
+            <button
+              className={`filter-btn cat-trigger ${category ? "active" : ""}`}
+              onClick={() => setCatOpen(prev => !prev)}
+            >
+              {activeCategory?.label || "Category"}
+              <svg
+                className={`cat-chevron ${catOpen ? "cat-chevron-open" : ""}`}
+                width="12" height="12" viewBox="0 0 24 24" fill="none"
+                stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round"
+              >
+                <path d="m6 9 6 6 6-6" />
+              </svg>
+            </button>
+            {catOpen && (
+              <div className="cat-menu">
+                {CATEGORIES.map(c => (
+                  <button
+                    key={c.key}
+                    className={`cat-option ${category === c.key ? "cat-option-active" : ""}`}
+                    onClick={() => { setCategory(c.key); setCatOpen(false); }}
+                  >
+                    {c.label}
+                  </button>
+                ))}
+              </div>
+            )}
+          </div>
+
           {[
-            { key: "all", label: "All" },
             { key: "this_week", label: "This Week" },
             { key: "this_month", label: "This Month" },
             { key: "online", label: "Online" },
@@ -316,12 +447,13 @@ export default function EventList() {
             <button
               key={f.key}
               className={`filter-btn ${activeFilter === f.key ? "active" : ""}`}
-              onClick={() => setActiveFilter(f.key as FilterType)}
+              onClick={() => setActiveFilter(prev => prev === f.key ? "all" : f.key as FilterType)}
             >
               {f.label}
             </button>
           ))}
         </div>
+
         {pastCount > 0 && (
           <button
             className={`filter-btn past-toggle ${showPast ? "active" : ""}`}
@@ -331,39 +463,6 @@ export default function EventList() {
           </button>
         )}
       </div>
-
-      <span className="field">Category</span>
-
-      {/* Category Selector */}
-      <div className="categories">
-        <label className="field">
-          <select
-            className="custom-drop"
-            value={category}
-            onChange={(e) => {
-              console.log(e.target.value);
-              setCategory(e.target.value);
-              setActiveFilter(e.target.value as FilterType);
-            }
-            }
-          >
-            <option className="dropdown-item" value="AllCat">All Categories</option>
-            <option className="dropdown-item" value="Social">Social & Community</option>
-            <option className="dropdown-item" value="Education">Education & Learning</option>
-            <option className="dropdown-item" value="Professional">Professional & Business</option>
-            <option className="dropdown-item" value="Arts">Arts & Creativity</option>
-            <option className="dropdown-item" value="Health">Health & Wellness</option>
-            <option className="dropdown-item" value="Entertainment">Entertainment & Hobbies</option>
-            <option className="dropdown-item" value="Outdoor">Outdoor & Adventure</option>
-            <option className="dropdown-item" value="Volunteering">Volunteering & Causes</option>
-            <option className="dropdown-item" value="Markets">Markets & Food</option>
-            <option className="dropdown-item" value="Family">Family & Kids</option>
-            <option className="dropdown-item" value="Other">Other</option>
-        </select>
-        </label>
-      </div>
-
-      {/* Event Count */}
 
       <p className="event-count">
         {filtered.length} event{filtered.length !== 1 ? "s" : ""}
@@ -418,6 +517,9 @@ export default function EventList() {
             const hash = titleToHash(event.title);
             const glowHue = hash % 360;
             const bannerSvg = titleToBannerSvg(event.title);
+            const isFav = favoriteIds.has(String(event.id));
+            const price = getEventPrice(event);
+            const isFree = price === 0;
 
             return (
               <div
@@ -450,6 +552,20 @@ export default function EventList() {
                       )}
                     </span>
                     <div className="event-top-right">
+                      <button
+                        className={`fav-btn ${isFav ? "fav-btn-active" : ""}`}
+                        onClick={(e) => { e.preventDefault(); toggleFavorite(String(event.id)); }}
+                        disabled={togglingFav.has(String(event.id))}
+                        title={isFav ? "Remove from saved" : "Save event"}
+                      >
+                        <svg width="16" height="16" viewBox="0 0 24 24"
+                          fill={isFav ? "currentColor" : "none"}
+                          stroke="currentColor" strokeWidth="2"
+                          strokeLinecap="round" strokeLinejoin="round"
+                        >
+                          <path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z" />
+                        </svg>
+                      </button>
                       {isOwner && !isPast && (
                         <button
                           className="delete-btn-explore"
@@ -481,9 +597,9 @@ export default function EventList() {
                     ) : !currentUser ? (
                       <button
                         className="btn-action primary"
-                        onClick={() => showToast("Please login or sign up to register for this event.", "error")}
+                        onClick={() => showToast("Please login or sign up to continue.", "error")}
                       >
-                        Register
+                        {isFree ? "Register" : `Buy Ticket · $${price.toFixed(2)}`}
                       </button>
                     ) : isOwner ? (
                       <span className="event-ended-text">Your event</span>
@@ -494,10 +610,16 @@ export default function EventList() {
                     ) : (
                       <button
                         className="btn-action primary"
-                        onClick={() => register(String(event.id))}
+                        onClick={() => {
+                          if (isFree) {
+                            register(String(event.id));
+                          } else {
+                            openPayment(event);
+                          }
+                        }}
                         disabled={isFull}
                       >
-                        {isFull ? "Event Full" : "Register"}
+                        {isFull ? "Event Full" : isFree ? "Register" : `Buy Ticket · $${price.toFixed(2)}`}
                       </button>
                     )}
                     <Link to={`/event/${event.id}`} className="btn-action secondary">

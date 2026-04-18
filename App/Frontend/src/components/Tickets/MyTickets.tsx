@@ -1,7 +1,8 @@
-import { useEffect, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { useAuth } from "../../context/useAuth";
 import { request } from "../../api/api";
 import type { EventItem, Ticket } from "../../types/types";
+import "../Events/EventDetails.css";
 import "./MyTickets.css";
 
 
@@ -11,6 +12,50 @@ function formatLocation(loc: EventItem["location_detail"]): string {
     (p) => p && p.trim() !== ""
   );
   return parts.join(", ");
+}
+
+function buildGoogleCalendarUrl(event: EventItem): string {
+  const start = new Date(event.datetime);
+  const end = new Date(start.getTime() + 2 * 60 * 60 * 1000);
+  const fmt = (d: Date) =>
+    d.toISOString().replace(/[-:]/g, "").replace(/\.\d{3}/, "");
+  const location = formatLocation(event.location_detail) || "Online";
+  const params = new URLSearchParams({
+    action: "TEMPLATE",
+    text: event.title,
+    dates: `${fmt(start)}/${fmt(end)}`,
+    details: event.description,
+    location,
+  });
+  return `https://calendar.google.com/calendar/render?${params.toString()}`;
+}
+
+function downloadIcsFile(event: EventItem) {
+  const start = new Date(event.datetime);
+  const end = new Date(start.getTime() + 2 * 60 * 60 * 1000);
+  const fmt = (d: Date) =>
+    d.toISOString().replace(/[-:]/g, "").replace(/\.\d{3}/, "");
+  const location = formatLocation(event.location_detail) || "Online";
+  const ics = [
+    "BEGIN:VCALENDAR",
+    "VERSION:2.0",
+    "PRODID:-//EventHub//EN",
+    "BEGIN:VEVENT",
+    `DTSTART:${fmt(start)}`,
+    `DTEND:${fmt(end)}`,
+    `SUMMARY:${event.title}`,
+    `DESCRIPTION:${event.description.replace(/\n/g, "\\n")}`,
+    `LOCATION:${location}`,
+    "END:VEVENT",
+    "END:VCALENDAR",
+  ].join("\r\n");
+  const blob = new Blob([ics], { type: "text/calendar;charset=utf-8" });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement("a");
+  a.href = url;
+  a.download = `${event.title.replace(/[^a-zA-Z0-9]/g, "_")}.ics`;
+  a.click();
+  URL.revokeObjectURL(url);
 }
 
 
@@ -171,6 +216,65 @@ function TicketSkeletonCard() {
 // Ticket now includes nested event_detail from the backend
 type TicketWithEvent = Ticket & { event_detail: EventItem };
 
+function TicketActions({ event }: { event: EventItem }) {
+  const [copied, setCopied] = useState(false);
+
+  function handleCopyLink() {
+    const url = `${window.location.origin}/event/${event.id}`;
+    navigator.clipboard.writeText(url).then(() => {
+      setCopied(true);
+      setTimeout(() => setCopied(false), 2000);
+    });
+  }
+
+  return (
+    <div className="details-action-bar">
+      <a
+        href={buildGoogleCalendarUrl(event)}
+        target="_blank"
+        rel="noopener noreferrer"
+        className="details-action-btn calendar-btn"
+      >
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none"
+          stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+          <rect x="3" y="4" width="18" height="18" rx="2" ry="2" />
+          <line x1="16" y1="2" x2="16" y2="6" />
+          <line x1="8" y1="2" x2="8" y2="6" />
+          <line x1="3" y1="10" x2="21" y2="10" />
+        </svg>
+        Add to Google Calendar
+      </a>
+
+      <button
+        type="button"
+        className="details-action-btn ics-btn"
+        onClick={() => downloadIcsFile(event)}
+      >
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none"
+          stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+          <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
+          <polyline points="7 10 12 15 17 10" />
+          <line x1="12" y1="15" x2="12" y2="3" />
+        </svg>
+        Download .ics
+      </button>
+
+      <button
+        type="button"
+        className="details-action-btn copy-btn"
+        onClick={handleCopyLink}
+      >
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none"
+          stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+          <path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71" />
+          <path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71" />
+        </svg>
+        {copied ? "Copied!" : "Copy Link"}
+      </button>
+    </div>
+  );
+}
+
 export default function MyTickets() {
 
   const { currentUser } = useAuth();
@@ -184,6 +288,7 @@ export default function MyTickets() {
   const [loadingAttendees, setLoadingAttendees] = useState<string | null>(null);
   const [deletingEvent, setDeletingEvent] = useState<EventItem | null>(null);
   const [deleteLoading, setDeleteLoading] = useState(false);
+  const [showPast, setShowPast] = useState(false);
 
   useEffect(() => {
     loadData();
@@ -191,12 +296,10 @@ export default function MyTickets() {
 
   async function loadData() {
     try {
-      // tickets now contain nested event_detail — no need to cross-reference
       const ticketsRes = await request("/event/my-tickets/");
       const ticketsData = await ticketsRes.json();
       setTickets(ticketsData);
 
-      // only fetch created events if organizer
       if (currentUser?.user_type === "organizer") {
         const eventsRes = await request("/event/created/");
         const eventsData = await eventsRes.json();
@@ -263,10 +366,21 @@ export default function MyTickets() {
 
   const role = currentUser.user_type;
 
-  // registeredEvents now comes directly from ticket.event_detail
   const registeredEvents = tickets
     .map(t => t.event_detail)
     .filter(Boolean) as EventItem[];
+
+  const now = new Date();
+
+  const upcomingEvents = useMemo(
+    () => registeredEvents.filter(e => new Date(e.datetime) >= now),
+    [registeredEvents]
+  );
+
+  const pastEvents = useMemo(
+    () => registeredEvents.filter(e => new Date(e.datetime) < now),
+    [registeredEvents]
+  );
 
   if (loading) {
     return (
@@ -466,25 +580,29 @@ export default function MyTickets() {
         </section>
       )}
 
-      {/* ── Registered Events (all users) ── */}
+      {/* ── Upcoming Registered Events ── */}
       <section className="section">
         <div className="section-top">
-          <h3>My Registered Events</h3>
-          <span className="count">{registeredEvents.length}</span>
+          <h3>Upcoming Events</h3>
+          <span className="count">{upcomingEvents.length}</span>
         </div>
 
-        {registeredEvents.length === 0 ? (
+        {upcomingEvents.length === 0 ? (
           <div className="empty">
-            <h4>No tickets yet</h4>
+            <h4>No upcoming events</h4>
             <p>Go to Explore and register for an event.</p>
           </div>
         ) : (
           <div className="tickets-grid">
-            {registeredEvents.map(event => (
+            {upcomingEvents.map(event => (
               <div className="ticket-card" key={event.id}>
                 <div className="ticket-top">
                   <span className="tag ticket">Ticket</span>
-                  <span className="date">{event.datetime}</span>
+                  <span className="date">
+                    {new Date(event.datetime).toLocaleDateString("en-US", {
+                      weekday: "short", month: "short", day: "numeric", hour: "numeric", minute: "2-digit"
+                    })}
+                  </span>
                 </div>
 
                 <h4 className="title">{event.title}</h4>
@@ -497,9 +615,11 @@ export default function MyTickets() {
                   </div>
                   <div>
                     <span className="meta-label">Status</span>
-                    <span className="meta-value">Registered</span>
+                    <span className="meta-value status-registered">Registered</span>
                   </div>
                 </div>
+
+                <TicketActions event={event} />
 
                 <div className="ticket-footer">
                   <button className="btn secondary" onClick={() => cancelTicket(String(event.id))}>
@@ -511,6 +631,53 @@ export default function MyTickets() {
           </div>
         )}
       </section>
+
+      {/* ── Past Registered Events ── */}
+      {pastEvents.length > 0 && (
+        <section className="section">
+          <div className="section-top">
+            <h3>Past Events</h3>
+            <span className="count">{pastEvents.length}</span>
+            <button
+              className="past-events-toggle"
+              onClick={() => setShowPast(prev => !prev)}
+            >
+              {showPast ? "Hide" : "Show"}
+            </button>
+          </div>
+
+          {showPast && (
+            <div className="tickets-grid">
+              {pastEvents.map(event => (
+                <div className="ticket-card ticket-card-past" key={event.id}>
+                  <div className="ticket-top">
+                    <span className="tag past">Attended</span>
+                    <span className="date">
+                      {new Date(event.datetime).toLocaleDateString("en-US", {
+                        weekday: "short", month: "short", day: "numeric", year: "numeric"
+                      })}
+                    </span>
+                  </div>
+
+                  <h4 className="title">{event.title}</h4>
+                  <p className="desc">{event.description}</p>
+
+                  <div className="meta">
+                    <div>
+                      <span className="meta-label">Location</span>
+                      <span className="meta-value">{formatLocation(event.location_detail) || "TBD"}</span>
+                    </div>
+                    <div>
+                      <span className="meta-label">Status</span>
+                      <span className="meta-value status-attended">Attended</span>
+                    </div>
+                  </div>
+                </div>
+              ))}
+            </div>
+          )}
+        </section>
+      )}
 
     </div>
   );

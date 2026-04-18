@@ -7,9 +7,9 @@ from rest_framework.permissions import IsAuthenticated
 from rest_framework import status
 from rest_framework.permissions import AllowAny
 
-from .models import Event, Ticket, Location
+from .models import Event, Ticket, Location, EventReport, FavoriteEvent
 from .permissions import IsOrganizer
-from .serializers import EventSerializer, TicketSerializer
+from .serializers import EventSerializer, TicketSerializer, EventReportSerializer
 from django.shortcuts import get_object_or_404
 
 from django.db import IntegrityError, transaction
@@ -239,7 +239,7 @@ class TravelMode(models.TextChoices):
 
 class GetTravelDirectionsView(APIView):
     def get(self, request, event_id):
-        event = Event.objects.get(pk=event_id)
+        event = get_object_or_404(Event, pk=event_id)  
 
         if(event.location is None):
             return Response({
@@ -269,11 +269,13 @@ class GetTravelDirectionsView(APIView):
             }, status=status.HTTP_200_OK
         )
 
+class GetLocationView(APIView):
+    def get(self, request, event_id):
+        event = get_object_or_404(Event, pk=event_id)  
 
-"""
-class GetMapFrameView(APIView):
-    def(self, request, event_id):
-"""       
+        return Response({
+            "location": event.location
+        })
         
 from .services.calendar import (
     get_calendar_event_data,
@@ -338,3 +340,61 @@ class Get_Download_ICS_View(APIView):
         response["Content-Disposition"] = f'attachment; filename="event_{event_id}.ics"'
         
         return response
+
+class ReportEventAPIView(APIView):
+    permission_classes = [IsAuthenticated]
+
+    def post(self, request, id):
+        event = get_object_or_404(Event, event_id=id)
+
+        serializer = EventReportSerializer(data=request.data)
+        serializer.is_valid(raise_exception=True)
+
+        if EventReport.objects.filter(user=request.user, event=event).exists():
+            return Response(
+                {"detail": "You have already reported this event."},
+                status=status.HTTP_400_BAD_REQUEST,
+            )
+
+        serializer.save(user=request.user, event=event)
+
+        return Response(
+            {"detail": "Event reported successfully."},
+            status=status.HTTP_201_CREATED,
+        )
+
+
+class FavoriteListView(APIView):
+    """GET — list all favorited events for the current user."""
+    permission_classes = [IsAuthenticated]
+
+    def get(self, request):
+        favorites = FavoriteEvent.objects.filter(user=request.user).select_related("event")
+        events = [fav.event for fav in favorites]
+        serializer = EventSerializer(events, many=True)
+        return Response(serializer.data)
+
+
+class FavoriteToggleView(APIView):
+    """POST — add favorite, DELETE — remove favorite."""
+    permission_classes = [IsAuthenticated]
+
+    def post(self, request, event_id):
+        event = get_object_or_404(Event, event_id=event_id)
+
+        try:
+            FavoriteEvent.objects.create(user=request.user, event=event)
+        except IntegrityError:
+            return Response({"detail": "Already saved."}, status=status.HTTP_409_CONFLICT)
+
+        return Response({"detail": "Event saved to favorites."}, status=status.HTTP_201_CREATED)
+
+    def delete(self, request, event_id):
+        deleted, _ = FavoriteEvent.objects.filter(
+            user=request.user, event_id=event_id
+        ).delete()
+
+        if not deleted:
+            return Response({"detail": "Not in favorites."}, status=status.HTTP_404_NOT_FOUND)
+
+        return Response({"detail": "Removed from favorites."})

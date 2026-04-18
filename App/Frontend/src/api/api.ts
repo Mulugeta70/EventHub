@@ -1,6 +1,6 @@
 //const API_BASE = "http://136.117.148.183:8000/";
 
-const API_BASE = "http://localhost:8000/"; //For testing
+const API_BASE = "/"; 
 
 
 async function refreshAccessToken(): Promise<boolean> {
@@ -107,4 +107,44 @@ export async function logoutUser() {
       "Content-Type": "application/json",
     },
   });
+}
+
+export async function requestPasswordReset(email: string) {
+  const res = await fetch(`${API_BASE}account/api/auth/password-reset/`, {
+    method: "POST",
+    credentials: "include",
+    headers: {
+      "Content-Type": "application/json",
+    },
+    body: JSON.stringify({ email }),
+  });
+
+  if (!res.ok) {
+    const err = await res.json().catch(() => ({}));
+    throw new Error(err.detail || "Failed to send reset email");
+  }
+
+  return res.json();
+}
+
+export async function resetPassword(uid: string, token: string, newPassword: string) {
+  const res = await fetch(`${API_BASE}account/api/auth/password-reset/confirm/`, {
+    method: "POST",
+    credentials: "include",
+    headers: {
+      "Content-Type": "application/json",
+    },
+    body: JSON.stringify({
+      uid,
+      token,
+      new_password: newPassword,
+    }),
+  });
+
+  if (!res.ok) {
+    const err = await res.json().catch(() => ({}));
+    throw new Error(err.detail || "Reset failed. The link may have expired.");
+  }
+
+  return res.json();
 }
