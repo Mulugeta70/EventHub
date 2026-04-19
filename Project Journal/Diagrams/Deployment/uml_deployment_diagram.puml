@@ -1,0 +1,29 @@
+@startuml
+' https://www.plantuml.com/plantuml/uml/
+
+skinparam componentStyle rectangle
+
+node "Client Browser" as Client
+
+cloud "Google Cloud Platform" {
+    node "Compute Engine VM\n(eventhubalpha.store)" as VM {
+        component "Nginx" as Nginx
+        component "Django REST API" as Backend
+    }
+}
+
+cloud "Supabase" {
+    database "PostgreSQL Database" as DB
+}
+
+cloud "External Services" {
+    component "Resend Email API" as Resend
+    component "Google Maps API" as Maps
+}
+
+Client --> Nginx : HTTPS
+Nginx --> Backend : reverse proxy
+Backend --> DB : PostgreSQL
+Backend --> Resend : HTTPS
+Backend --> Maps : HTTPS
+@enduml
