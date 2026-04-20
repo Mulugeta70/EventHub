@@ -60,9 +60,11 @@
 
 <br/>
 
-<img src="https://skillicons.dev/icons?i=gcp&perline=1" />
+<img src="https://skillicons.dev/icons?i=gcp,supabase&perline=2" />
 
+<!--
 <img src="https://img.shields.io/badge/Google%20Suite-4285F4?style=flat-square&logo=google&logoColor=white" height="28" /> <img src="https://img.shields.io/badge/Stripe-635BFF?style=flat-square&logo=stripe&logoColor=white" height="28" />
+-->
 
 </td>
 </tr>
@@ -97,18 +99,18 @@ python manage.py migrate && python manage.py runserver  # → localhost:8000
 
 ## 📆 Feature Set
 
-<div align="center">
+<div align="left">
   <ul>
-  <li>- <b>Register</b> as attendee or organizer</li>
-  <li>- <b>Create and share</b> detailed events as an organizer</li>
-  <li>- <b>Browse</b> a variety of events with many <b>filters</b></li>
-  <li>- <b>Register</b> for and <b>track event tickets</b> as an attendee</li>
-  <li>- Receive accurate <b>email updates</b> about your events</li>
-  <li>- Get a <b>map view and directions</b> to your events</li>
-  <li>- Add your events to your <b>Google Calendar</b></li>
-  <li>- <b>View and manage attendees</b> as an organizer</li>
-  <li>- <b>Admin log in</b> for backdoor access and management</li>
-  <li>- Trusted <b>API design</b> and backend deployment on <b>GCP</b></li>
+  <li><strong>Register</strong> as attendee or organizer</li>
+  <li><strong>Create and share</strong> detailed events as an organizer</li>
+  <li><strong>Browse</strong> a variety of events with many <strong>filters</strong></li>
+  <li><strong>Register</strong> for and <strong>track event tickets</strong> as an attendee</li>
+  <li>Receive accurate <strong>email updates</strong> about your events</li>
+  <li>Get a <strong>map view and directions</strong> to your events</li>
+  <li>Add your events to your <strong>Google Calendar</strong></li>
+  <li><strong>View and manage attendees</strong> as an organizer</li>
+  <li><strong>Admin log in</strong> for backdoor access and management</li>
+  <li>Trusted <strong>API design</strong> and backend deployment on <strong>GCP</strong></li>
   </ul>
 
 </div>
