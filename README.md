@@ -117,6 +117,13 @@ python manage.py migrate && python manage.py runserver  # → localhost:8000
 
 ---
 
+<div align="center">
+
+# ✅ Scrum updates and diagrams are located in the Project Journal folder!
+
+</div>
+
+---
 
 <div align="center">
 
