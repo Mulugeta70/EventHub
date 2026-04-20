@@ -36,7 +36,7 @@ def _split_csv_env(name: str, default: str) -> list[str]:
     return [item.strip() for item in raw.split(",") if item.strip()]
 
 
-ALLOWED_HOSTS = _split_csv_env("ALLOWED_HOSTS", "eventhubalpha.store, www.eventhubalpha.store, localhost, 127.0.0.1, 136.117.148.183")
+ALLOWED_HOSTS = _split_csv_env("ALLOWED_HOSTS", "eventhubalpha.store, www.eventhubalpha.store, localhost, 127.0.0.1, 136.117.148.183, 34.169.197.159")
 
 # Application definition
 
@@ -161,7 +161,7 @@ CORS_ALLOWED_ORIGINS = _split_csv_env(
 CORS_ALLOW_CREDENTIALS = True
 CSRF_TRUSTED_ORIGINS = _split_csv_env(
     "CSRF_TRUSTED_ORIGINS",
-    "http://localhost:5173,http://127.0.0.1:5173,http://136.117.148.183:5173",
+    "http://localhost:5173,http://127.0.0.1:5173,http://136.117.148.183:5173,"",
 )
 
 
