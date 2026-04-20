@@ -95,6 +95,22 @@ python manage.py migrate && python manage.py runserver  # → localhost:8000
 
 ---
 
+## 📆 Feature Set
+
+<div align="center">
+  - Register as attendee or organizer
+  - Create and share detailed events as an organizer
+  - Browse a variety of events with many filters
+  - Register for and track events as an attendee
+  - Receive accurate email updates about your events
+  - Get a map view and directions to your events
+  - Add your events to your Google Calendar
+  - View and manage attendees as an organizer
+  - Admin log in for backdoor access and management
+  - Trusted API design and backend deployment on GCP
+
+</div>
+
 <div align="center">
 
 <img src="https://capsule-render.vercel.app/api?type=waving&color=0:0f0c29,50:302b63,100:24243e&height=100&section=footer" width="100%" />
