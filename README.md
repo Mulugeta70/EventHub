@@ -98,18 +98,23 @@ python manage.py migrate && python manage.py runserver  # → localhost:8000
 ## 📆 Feature Set
 
 <div align="center">
-  - Register as attendee or organizer
-  - Create and share detailed events as an organizer
-  - Browse a variety of events with many filters
-  - Register for and track events as an attendee
-  - Receive accurate email updates about your events
-  - Get a map view and directions to your events
-  - Add your events to your Google Calendar
-  - View and manage attendees as an organizer
-  - Admin log in for backdoor access and management
-  - Trusted API design and backend deployment on GCP
+  <ul>
+  <li>- <b>Register</b> as attendee or organizer</li>
+  <li>- <b>Create and share</b> detailed events as an organizer</li>
+  <li>- <b>Browse</b> a variety of events with many <b>filters</b></li>
+  <li>- <b>Register</b> for and <b>track event tickets</b> as an attendee</li>
+  <li>- Receive accurate <b>email updates</b> about your events</li>
+  <li>- Get a <b>map view and directions</b> to your events</li>
+  <li>- Add your events to your <b>Google Calendar</b></li>
+  <li>- <b>View and manage attendees</b> as an organizer</li>
+  <li>- <b>Admin log in</b> for backdoor access and management</li>
+  <li>- Trusted <b>API design</b> and backend deployment on <b>GCP</b></li>
+  </ul>
 
 </div>
+
+---
+
 
 <div align="center">
 
