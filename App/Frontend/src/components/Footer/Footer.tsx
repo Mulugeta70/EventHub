@@ -21,7 +21,7 @@ export default function Footer() {
           */}
           
 
-          <a href="https://github.com" target="_blank" rel="noopener noreferrer">
+          <a href="https://github.com/gopinathsjsu/team-project-cmpe202-01-spring2026-alpha" target="_blank" rel="noopener noreferrer">
             <FaGithub />
           </a>
 
