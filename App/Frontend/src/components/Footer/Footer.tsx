@@ -14,18 +14,22 @@ export default function Footer() {
         </div>
 
         <div className="footer-social">
-
+          {/*
           <a href="https://twitter.com" target="_blank" rel="noopener noreferrer">
             <FaTwitter />
           </a>
+          */}
+          
 
           <a href="https://github.com" target="_blank" rel="noopener noreferrer">
             <FaGithub />
           </a>
 
+          {/*
           <a href="https://linkedin.com" target="_blank" rel="noopener noreferrer">
             <FaLinkedin />
           </a>
+          */}
 
         </div>
 
