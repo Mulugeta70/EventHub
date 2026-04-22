@@ -42,7 +42,7 @@
 
 <br/>
 
-<img src="https://skillicons.dev/icons?i=react,js,ts&perline=3" />
+<img src="https://skillicons.dev/icons?i=react,vite,ts&perline=3" />
 
 </td>
 <td align="center" width="200">
@@ -51,17 +51,21 @@
 
 <br/>
 
-<img src="https://skillicons.dev/icons?i=django,postgres,docker&perline=3" />
+<img src="https://skillicons.dev/icons?i=django,postgres,supabase&perline=3" />
 
 </td>
 <td align="center" width="200">
 
 **☁️ Cloud & APIs**
-
-<br/>
-
-<img src="https://skillicons.dev/icons?i=gcp,supabase&perline=2" />
-
+<p align="center">
+  <img src="https://skillicons.dev/icons?i=gcp&perline=1" height="48" />
+  <img 
+    src="https://avatars.githubusercontent.com/u/109384852?s=200&v=4"
+    width="48"
+    height="48"
+    style="border-radius: 10px;"
+  />
+</p>
 <!--
 <img src="https://img.shields.io/badge/Google%20Suite-4285F4?style=flat-square&logo=google&logoColor=white" height="28" /> <img src="https://img.shields.io/badge/Stripe-635BFF?style=flat-square&logo=stripe&logoColor=white" height="28" />
 -->
