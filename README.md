@@ -58,7 +58,7 @@
 
 **☁️ Cloud & APIs**
 <p align="center">
-  <img src="https://skillicons.dev/icons?i=gcp&perline=1" height="48" />
+  <img src="https://skillicons.dev/icons?i=gcp&perline=2" height="48" />
   <img 
     src="https://avatars.githubusercontent.com/u/109384852?s=200&v=4"
     width="48"
