@@ -65,11 +65,8 @@
 <br/>
 
 <p>
-  <img src="https://skillicons.dev/icons?i=gcp" width="48"/> <img src="https://avatars.githubusercontent.com/u/109384852?s=200&v=4" width="48"/> 
+  <img src="https://skillicons.dev/icons?i=gcp" width="48"/> <img src="https://avatars.githubusercontent.com/u/109384852?s=200&v=4" width="48" style="border-radius: 10px;"/> 
 </p>
-<!--
-<img src="https://img.shields.io/badge/Google%20Suite-4285F4?style=flat-square&logo=google&logoColor=white" height="28" /> <img src="https://img.shields.io/badge/Stripe-635BFF?style=flat-square&logo=stripe&logoColor=white" height="28" />
--->
 
 </td>
 </tr>
