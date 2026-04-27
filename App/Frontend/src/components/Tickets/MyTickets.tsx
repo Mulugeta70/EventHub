@@ -387,9 +387,9 @@ export default function MyTickets() {
       <div className="tickets-page">
         <div className="tickets-header">
           <div>
-            <h2 className="page-title">My Tickets</h2>
+            <h2 className="page-title">Banana</h2>
             <p className="page-subtitle">
-              Your registrations and organizer event management in one place.
+              AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA.
             </p>
           </div>
           <div className="role-chip">Signed in as <strong>{role}</strong></div>
