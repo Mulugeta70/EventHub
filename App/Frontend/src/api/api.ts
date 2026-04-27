@@ -1,6 +1,6 @@
-//const API_BASE = "http://136.117.148.183:8000/";
+const API_BASE = "https://eventhubalpha.store";
 
-const API_BASE = "/"; 
+//const API_BASE = "/"; 
 
 
 async function refreshAccessToken(): Promise<boolean> {
