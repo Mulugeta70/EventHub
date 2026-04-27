@@ -525,7 +525,10 @@ export default function MyTickets() {
                       </div>
                     </div>
 
-                    <button className="attendees-toggle" onClick={() => toggleAttendees(String(event.id))}>
+                    <button
+                      className="attendees-toggle"
+                      onClick={() => toggleAttendees(String(event.id))}
+                    >
                       <svg width="14" height="14" viewBox="0 0 24 24" fill="none"
                         stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
                         <path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2" />
