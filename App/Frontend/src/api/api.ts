@@ -1,4 +1,4 @@
-const API_BASE = "https://eventhubalpha.store";
+const API_BASE = "https://eventhubalpha.store/";
 
 //const API_BASE = "/"; 
 
