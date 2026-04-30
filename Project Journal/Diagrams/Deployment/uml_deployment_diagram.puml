@@ -1,15 +1,18 @@
 @startuml
-' https://www.plantuml.com/plantuml/uml/
-
-skinparam componentStyle rectangle
-
 node "Client Browser" as Client
 
+cloud "Google Cloud Load Balancer\n(HTTPS)" as LB
+
 cloud "Google Cloud Platform" {
-    node "Compute Engine VM\n(eventhubalpha.store)" as VM {
-        component "Nginx" as Nginx
-        component "Django REST API" as Backend
+    node "Managed Instance Group" as MIG {
+
+        node "Compute Engine VM Instance (1..N)\n(eventhubalpha.store)" as VM1 {
+            component "Nginx" as NginxN
+            component "Django REST API" as BackendN
+        }
     }
+
+    component "Autoscaler" as AS
 }
 
 cloud "Supabase" {
@@ -21,9 +24,18 @@ cloud "External Services" {
     component "Google Maps API" as Maps
 }
 
-Client --> Nginx : HTTPS
-Nginx --> Backend : reverse proxy
-Backend --> DB : PostgreSQL
-Backend --> Resend : HTTPS
-Backend --> Maps : HTTPS
+Client --> LB : HTTPS
+
+LB --> MIG
+
+
+NginxN --> BackendN : reverse proxy
+
+' implied for all VMs
+AS --> MIG
+AS --> BackendN
+
+BackendN --> DB : PostgreSQL (port 5432)
+BackendN --> Resend : HTTPS
+BackendN --> Maps : HTTPS
 @enduml

@@ -155,7 +155,7 @@ class PasswordResetRequestView(APIView):
         uid = urlsafe_base64_encode(force_bytes(str(user.pk)))
 
         # Build the frontend reset URL
-        reset_url = f"http://localhost:5173/reset-password?uid={uid}&token={token}"
+        reset_url = f"http://eventhubalpha.store/reset-password?uid={uid}&token={token}"
 
         # Send the email
         send_password_reset_email(user, reset_url)
