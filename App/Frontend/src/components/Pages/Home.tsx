@@ -38,7 +38,7 @@ export default function Home() {
     <div className="home">
       <section className="hero">
         <h1>
-          Discover experiences that <span>BANANA.</span>
+          Discover experiences that <span>inspire you.</span>
         </h1>
         <p>
           Join events, connect with communities, and manage everything in one place.

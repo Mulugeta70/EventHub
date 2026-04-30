@@ -91,7 +91,7 @@ python manage.py migrate && python manage.py runserver  # → localhost:8000
 
 <div align="center">
 
-[![Project Board](https://img.shields.io/badge/📊_Project_Board-View_on_Sheets-34A853?style=for-the-badge&logo=googlesheets&logoColor=white)](https://docs.google.com/spreadsheets/d/1IHP943rqmo9XtsXIcXDopeYIaUtSqWvWPtc5sxz6O4w/edit?gid=1404028223#gid=1404028223)
+[![Product Backlog](https://img.shields.io/badge/📊_Product_Backlog-View_on_Sheets-34A853?style=for-the-badge&logo=googlesheets&logoColor=white)](https://docs.google.com/spreadsheets/d/1IHP943rqmo9XtsXIcXDopeYIaUtSqWvWPtc5sxz6O4w/edit?gid=1404028223#gid=1404028223)
 &nbsp;&nbsp;
 [![Sprint Backlog](https://img.shields.io/badge/🗂️_Sprint_Backlog-View_on_Sheets-4285F4?style=for-the-badge&logo=googlesheets&logoColor=white)](https://docs.google.com/spreadsheets/d/1sBnQZWRmhZGM6UUz_yg44CiIBeHft_HO/edit?gid=814111793#gid=814111793)
 
