@@ -118,7 +118,7 @@ from .providers import send_email
 
 logger = logging.getLogger(__name__)
 
-REMINDER_TIME = 15 # minutes before event to send reminder
+REMINDER_TIME = 48 # minutes before event to send reminder
 
 
 def send_onboarding_email(user):
