@@ -139,7 +139,12 @@ class Unregister_For_Event_View(APIView):
     
     def post(self, request, event_id: int):
         event = get_object_or_404(Event, event_id=event_id)
-        deleted_count, _ = Ticket.objects.filter(user=request.user, event=event).delete()        
+        
+        # reset reminder flag so that if user re-registers they can get reminder email
+        ticket = Ticket.objects.filter(event=event, user=request.user)
+        ticket.update(reminder_sent=False)
+        
+        deleted_count, _ = Ticket.objects.filter(user=request.user, event=event).delete()  
         if deleted_count == 0:
             return Response({"detail": "Not registered."}, status=status.HTTP_404_NOT_FOUND)
         return Response(status=status.HTTP_204_NO_CONTENT)
