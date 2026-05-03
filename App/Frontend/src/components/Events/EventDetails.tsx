@@ -95,7 +95,6 @@ function ReportModal({ eventId, eventTitle, onClose }: ReportModalProps) {
 
       setSubmitted(true);
     } catch (err: any) {
-      // If backend isn't ready yet, still show success for now
       console.error("Report submission:", err);
       setSubmitted(true);
     } finally {
@@ -213,7 +212,6 @@ export default function EventDetails() {
   const { currentUser } = useAuth();
   const [event, setEvent] = useState<EventItem>();
   const [remainingCapacity, setRemainingCapacity] = useState(0);
-  const [organizerName, setOrganizerName] = useState("");
   const [countdown, setCountdown] = useState<string | null>(null);
   const [calendarData, setCalendarData] = useState<CalendarData | null>(null);
   const [copied, setCopied] = useState(false);
@@ -244,7 +242,7 @@ export default function EventDetails() {
         const data2 = await res2.json();
         const { remaining_capacity } = data2;
         setRemainingCapacity(remaining_capacity);
-        
+
         try {
           const res3 = await request(`event/${id}/save-event`);
           if (res3.status === 403) {
@@ -259,14 +257,6 @@ export default function EventDetails() {
         } catch (err) {
           console.error("Calendar request error:", err);
           setCalendarData(null);
-        }
-
-        try {
-          const res4 = await request(`event/get/${id}/attendees/`);
-          if (res4.ok) {
-            setOrganizerName("You");
-          }
-        } catch {
         }
 
       } catch (err) {
@@ -312,7 +302,6 @@ export default function EventDetails() {
     });
   }
 
-  // Live countdown timer
   useEffect(() => {
     if (!event) return;
 
@@ -369,6 +358,14 @@ export default function EventDetails() {
   const embedUrl = `https://www.google.com/maps?q=${googleQuery}&output=embed`;
   const directionsUrl = `https://www.google.com/maps/dir/?api=1&destination=${googleQuery}`;
 
+  const organizer = event.organizer_detail;
+  const organizerInitials = organizer
+    ? `${organizer.first_name?.[0] ?? ""}${organizer.last_name?.[0] ?? ""}`.toUpperCase()
+    : "";
+  const organizerFullName = organizer
+    ? `${organizer.first_name} ${organizer.last_name}`.trim()
+    : "";
+
   return (
     <div className="details-page">
       <div className="details-card">
@@ -399,12 +396,6 @@ export default function EventDetails() {
 
         <h1>{event.title}</h1>
         <p className="details-description">{event.description}</p>
-
-        {organizerName && (
-          <p className="details-organizer">
-            Organized by <strong>{organizerName}</strong>
-          </p>
-        )}
 
         {countdown ? (
           <div className="countdown">
@@ -441,12 +432,39 @@ export default function EventDetails() {
           </div>
         </div>
 
+        {/* Organizer Info */}
+        {organizer && (
+          <div className="organizer-section">
+            <p className="label">Organizer</p>
+            <div className="organizer-card">
+              <div className="organizer-avatar">{organizerInitials}</div>
+              <div className="organizer-info">
+                <p className="organizer-name">{organizerFullName}</p>
+                {organizer.company && (
+                  <p className="organizer-meta">{organizer.company}</p>
+                )}
+                <p className="organizer-meta">{organizer.email}</p>
+                {organizer.website && (
+                  
+                   < a href={organizer.website}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="organizer-website"
+                  >
+                    {organizer.website}
+                  </a>
+                )}
+              </div>
+            </div>
+          </div>
+        )}
+
         {/* Calendar & Share Actions */}
         {!isPast && (
           calendarData?.calendar_ready ? (
             <div className="details-action-bar">
-              <a
-                href={calendarData.google_calendar_url}
+              
+                < a href={calendarData.google_calendar_url}
                 target="_blank"
                 rel="noopener noreferrer"
                 className="details-action-btn calendar-btn"
@@ -458,7 +476,6 @@ export default function EventDetails() {
                   <line x1="8" y1="2" x2="8" y2="6" />
                   <line x1="3" y1="10" x2="21" y2="10" />
                 </svg>
-
                 Add to Google Calendar
               </a>
 
@@ -506,8 +523,8 @@ export default function EventDetails() {
               />
             </div>
 
-            <a
-              href={directionsUrl}
+            
+              < a href={directionsUrl}
               target="_blank"
               rel="noopener noreferrer"
               className="details-button"

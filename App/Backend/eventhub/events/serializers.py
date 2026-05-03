@@ -1,5 +1,6 @@
 from rest_framework import serializers
 from .models import Event, Ticket, Location, EventReport
+from accounts.serializers import UserSerializer
 
 class LocationSerializer(serializers.ModelSerializer):
     class Meta:
@@ -27,6 +28,7 @@ class EventSerializer(serializers.ModelSerializer):
     # ── Read-only: nested location object returned in responses ──
     location_detail = LocationSerializer(source="location", read_only=True)
     remaining_capacity = serializers.SerializerMethodField()
+    organizer_detail = UserSerializer(source="organizer", read_only=True)
 
     def get_remaining_capacity(self, obj):
         registered = Ticket.objects.filter(event=obj).count()
@@ -42,6 +44,7 @@ class EventSerializer(serializers.ModelSerializer):
             "capacity",
             "category",
             "organizer",
+            "organizer_detail",
             "created_at",
             # write-only flat location fields
             "location_name",
@@ -57,11 +60,6 @@ class EventSerializer(serializers.ModelSerializer):
 
     # ---------- response mapping ----------
     def to_representation(self, instance):
-        """
-        Map model field names to what the frontend expects:
-          event_id  ->  id
-          organizer ->  organizer_id
-        """
         data = super().to_representation(instance)
         data["id"] = data.pop("event_id")
         data["organizer_id"] = data.pop("organizer")
@@ -75,10 +73,6 @@ class EventSerializer(serializers.ModelSerializer):
 
     # ---------- helpers ----------
     def _resolve_location(self, validated_data):
-        """
-        Pop the flat location fields out of validated_data and
-        get-or-create a Location instance. Returns None if all blank.
-        """
         location_name = validated_data.pop("location_name", "").strip()
         address = validated_data.pop("address", "").strip()
         city = validated_data.pop("city", "").strip()
@@ -130,11 +124,11 @@ class TicketSerializer(serializers.ModelSerializer):
         model = Ticket
         fields = ("user", "event", "event_detail", "ticket_id", "created_at")
         read_only_fields = ("ticket_id", "created_at")
-        
+
 class EventReportSerializer(serializers.ModelSerializer):
     class Meta:
         model = EventReport
         fields = ["reason", "details"]
 
     def create(self, validated_data):
-            return EventReport.objects.create(**validated_data)
+        return EventReport.objects.create(**validated_data)
