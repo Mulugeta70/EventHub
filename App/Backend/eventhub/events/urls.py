@@ -3,6 +3,7 @@ from .api_views import (
     Create_Event_View, 
     Delete_Event_View, 
     Get_All_Events, 
+    Get_All_Reports,
     Get_One_Event,
     Get_Search_Events, 
     Get_Category_Events,
@@ -38,6 +39,9 @@ urlpatterns = [
     
     # get
     path("all/", Get_All_Events.as_view(), name="all_events"),
+
+    # get
+    path("reports/", Get_All_Reports.as_view(), name="reports"),
     
     # get
     path("<int:pk_event>/", Get_One_Event.as_view(), name="one_event"),

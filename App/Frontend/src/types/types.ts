@@ -31,7 +31,16 @@ export interface EventItem {
   remaining_capacity: number;
   organizer_id: number;
   price?: number;       
-  is_free?: boolean;  
+  is_free?: boolean;
+  organizer_detail?: {
+    id: string;
+    first_name: string;
+    last_name: string;
+    email: string;
+    company?: string;
+    website?: string;
+    user_type?: string;
+  };  
 }
 
 export interface Ticket {
@@ -40,3 +49,4 @@ export interface Ticket {
   user: string;
   created_at?: string;
 }
+

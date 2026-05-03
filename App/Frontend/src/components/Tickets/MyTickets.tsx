@@ -14,6 +14,13 @@ function formatLocation(loc: EventItem["location_detail"]): string {
   return parts.join(", ");
 }
 
+function formatDatetime(datetime: string): string {
+  return new Date(datetime).toLocaleDateString("en-US", {
+    weekday: "short", month: "short", day: "numeric",
+    hour: "numeric", minute: "2-digit"
+  });
+}
+
 function buildGoogleCalendarUrl(event: EventItem): string {
   const start = new Date(event.datetime);
   const end = new Date(start.getTime() + 2 * 60 * 60 * 1000);
@@ -96,7 +103,7 @@ function EditEventModal({ event, onClose, onSaved }: EditModalProps) {
 
     try {
       const res = await request(`/event/update/${event.id}/`, {
-        method: "PATCH",
+        method: "PUT",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
           title: title.trim(),
@@ -113,7 +120,8 @@ function EditEventModal({ event, onClose, onSaved }: EditModalProps) {
 
       if (!res.ok) {
         const data = await res.json().catch(() => null);
-        throw new Error(data?.detail || "Failed to update event");
+        console.error("Update failed:", res.status, data);
+        throw new Error(data?.detail || `Failed to update event (${res.status})`);
       }
 
       onSaved();
@@ -213,7 +221,6 @@ function TicketSkeletonCard() {
   );
 }
 
-// Ticket now includes nested event_detail from the backend
 type TicketWithEvent = Ticket & { event_detail: EventItem };
 
 function TicketActions({ event }: { event: EventItem }) {
@@ -488,7 +495,7 @@ export default function MyTickets() {
                   <div className="ticket-card" key={event.id}>
                     <div className="ticket-top">
                       <span className="tag organizer">Organizer</span>
-                      <span className="date">{event.datetime}</span>
+                      <span className="date">{formatDatetime(event.datetime)}</span>
                     </div>
 
                     <div className="title-row">
@@ -601,11 +608,7 @@ export default function MyTickets() {
               <div className="ticket-card" key={event.id}>
                 <div className="ticket-top">
                   <span className="tag ticket">Ticket</span>
-                  <span className="date">
-                    {new Date(event.datetime).toLocaleDateString("en-US", {
-                      weekday: "short", month: "short", day: "numeric", hour: "numeric", minute: "2-digit"
-                    })}
-                  </span>
+                  <span className="date">{formatDatetime(event.datetime)}</span>
                 </div>
 
                 <h4 className="title">{event.title}</h4>

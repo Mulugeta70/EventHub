@@ -8,7 +8,7 @@ from rest_framework import status
 from rest_framework.permissions import AllowAny
 
 from .models import Event, Ticket, Location, EventReport, FavoriteEvent
-from .permissions import IsOrganizer
+from .permissions import IsOrganizer, IsAdmin
 from .serializers import EventSerializer, TicketSerializer, EventReportSerializer
 from django.shortcuts import get_object_or_404
 
@@ -26,11 +26,11 @@ class Create_Event_View(APIView):
         return Response(EventSerializer(event).data, status=status.HTTP_201_CREATED)
     
 class Delete_Event_View(APIView):
-    permission_classes = [IsAuthenticated, IsOrganizer]
+    permission_classes = [IsAuthenticated, IsOrganizer, IsAdmin]
     
     def delete(self, request, event_id: int):
         event = get_object_or_404(Event, event_id=event_id)
-        if event.organizer != request.user:
+        if (not request.user.is_staff) and event.organizer != request.user:
             return Response({"detail": "Not allowed."}, status=status.HTTP_403_FORBIDDEN)
         event.delete()
         return Response(status=status.HTTP_204_NO_CONTENT)
@@ -60,6 +60,14 @@ class Get_Search_Events(APIView):
         events = Event.objects.filter(filters).order_by("-created_at")
         serializer = EventSerializer(events, many=True)
         return Response(serializer.data, status=status.HTTP_200_OK)
+
+class Get_All_Reports(APIView):
+    permission_classes = [IsAdmin]
+
+    def get(self, request):
+        reports = EventReport.objects.all().order_by("-created_at")
+        serializer = EventReportSerializer(reports, many=True)
+        return Response(serializer.data, status=status.HTTP_200_OK)
     
 class Get_Category_Events(APIView):
     permission_classes = [IsAuthenticated] # allow any logged in user
@@ -72,12 +80,12 @@ class Get_Category_Events(APIView):
         return Response(serializer.data, status=status.HTTP_200_OK)
     
 class Get_Attendees_View(APIView):
-    permission_classes = [IsAuthenticated, IsOrganizer]
+    permission_classes = [IsAuthenticated, IsOrganizer, IsAdmin]
 
     def get(self, request, event_id: int):
         event = get_object_or_404(Event, event_id=event_id)
 
-        if event.organizer != request.user:
+        if (not request.user.is_staff) and event.organizer != request.user:
             return Response({"detail": "Not allowed."}, status=status.HTTP_403_FORBIDDEN)
 
         tickets = Ticket.objects.filter(event=event).select_related("user")
@@ -139,7 +147,12 @@ class Unregister_For_Event_View(APIView):
     
     def post(self, request, event_id: int):
         event = get_object_or_404(Event, event_id=event_id)
-        deleted_count, _ = Ticket.objects.filter(user=request.user, event=event).delete()        
+        
+        # reset reminder flag so that if user re-registers they can get reminder email
+        ticket = Ticket.objects.filter(event=event, user=request.user)
+        ticket.update(reminder_sent=False)
+        
+        deleted_count, _ = Ticket.objects.filter(user=request.user, event=event).delete()  
         if deleted_count == 0:
             return Response({"detail": "Not registered."}, status=status.HTTP_404_NOT_FOUND)
         return Response(status=status.HTTP_204_NO_CONTENT)
@@ -187,7 +200,7 @@ class Get_Event_Remaining_Capacity(APIView):
         )
 
 class Update_Event_View(APIView):
-    permission_classes = [IsAuthenticated, IsOrganizer]
+    permission_classes = [IsAuthenticated, IsOrganizer, IsAdmin]
 
     def get_object(self, pk):
         return get_object_or_404(Event, pk=pk)
@@ -195,7 +208,7 @@ class Update_Event_View(APIView):
     def get(self, request, *args, **kwargs):
         pk = self.kwargs.get('pk')
         event = get_object_or_404(Event, pk=pk)
-        if event.organizer != request.user:
+        if (not request.user.is_staff) and event.organizer != request.user:
             return Response({"detail": "Not allowed."}, status=status.HTTP_403_FORBIDDEN)
         serializer = EventSerializer(event, data=request.data, partial=True)
         if serializer.is_valid():
@@ -206,7 +219,7 @@ class Update_Event_View(APIView):
     def patch(self, request, pk, *args, **kwargs):
         pk = self.kwargs.get('pk')
         event = self.get_object(pk)
-        if event.organizer != request.user:
+        if (not request.user.is_staff) and event.organizer != request.user:
             return Response({"detail": "Not allowed."}, status=status.HTTP_403_FORBIDDEN)
         serializer = EventSerializer(event, data=request.data, partial=True)
         if serializer.is_valid():

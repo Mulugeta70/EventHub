@@ -118,7 +118,7 @@ from .providers import send_email
 
 logger = logging.getLogger(__name__)
 
-REMINDER_TIME = 15 # minutes before event to send reminder
+REMINDER_TIME = 48 # minutes before event to send reminder
 
 
 def send_onboarding_email(user):
@@ -208,7 +208,7 @@ def send_event_reminder(ticket):
         "event_title": event.title,
         "event_datetime": event.datetime,
         "event_location": event.location.title if event.location else "Online",
-        "reminder_timing": f"{REMINDER_TIME} minutes"
+        "reminder_timing": f"{REMINDER_TIME} hours"
     }
     # render template
     html_message = render_to_string(

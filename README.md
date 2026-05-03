@@ -75,7 +75,7 @@
 
 ---
 
-## 🚀 Quick Start
+## 🚀 Local Quick Start
 
 ```bash
 # Frontend
@@ -85,6 +85,19 @@ cd frontend && npm install && npm run dev        # → localhost:5173
 cd backend && pip install -r requirements.txt
 python manage.py migrate && python manage.py runserver  # → localhost:8000
 ```
+---
+
+## 🚀 Deployed Site
+<div align="left">
+  <ul>
+    <li><a href="https://eventhubalpha.store">eventhubalpha.store</a></li>
+    <li>Also available on mobile devices!</li>
+    <li>Works similarly to the local site and uses the same database.</li>
+    <li>HTTPS is used and required.</li>
+    <li>Not available on some network configurations, use cellular data/hotspot if needed.</li>
+  </ul>
+</div>
+
 ---
 
 ## 📋 Project Links
