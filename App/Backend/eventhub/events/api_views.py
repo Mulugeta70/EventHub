@@ -26,7 +26,7 @@ class Create_Event_View(APIView):
         return Response(EventSerializer(event).data, status=status.HTTP_201_CREATED)
     
 class Delete_Event_View(APIView):
-    permission_classes = [IsAuthenticated, IsOrganizer, IsAdmin]
+    permission_classes = [IsAuthenticated, IsOrganizer]
     
     def delete(self, request, event_id: int):
         event = get_object_or_404(Event, event_id=event_id)
@@ -200,7 +200,7 @@ class Get_Event_Remaining_Capacity(APIView):
         )
 
 class Update_Event_View(APIView):
-    permission_classes = [IsAuthenticated, IsOrganizer, IsAdmin]
+    permission_classes = [IsAuthenticated, IsOrganizer]
 
     def get_object(self, pk):
         return get_object_or_404(Event, pk=pk)
