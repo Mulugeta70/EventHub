@@ -1,0 +1,62 @@
+@import "../Tickets/MyTickets.css";
+
+.tag.report-tag {
+  background: rgba(251, 191, 36, 0.12);
+  border-color: rgba(251, 191, 36, 0.22);
+  color: rgba(251, 191, 36, 0.9);
+  text-transform: capitalize;
+}
+
+.report-card-footer {
+  margin-top: 12px;
+  padding-top: 12px;
+  border-top: 1px solid rgba(255, 255, 255, 0.08);
+  display: flex;
+  justify-content: flex-end;
+}
+
+.view-event-btn {
+  padding: 6px 14px;
+  border-radius: 8px;
+  background: rgba(255, 255, 255, 0.06);
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  color: rgba(255, 255, 255, 0.7);
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+.view-event-btn:hover {
+  background: rgba(255, 255, 255, 0.12);
+  color: #fff;
+}
+
+.empty {
+  padding: 40px 20px;
+  text-align: center;
+  color: rgba(255, 255, 255, 0.4);
+}
+
+.empty h4 {
+  margin: 0 0 6px;
+  font-size: 16px;
+  color: rgba(255, 255, 255, 0.6);
+}
+
+.empty p {
+  margin: 0;
+  font-size: 13px;
+}
+
+.tickets-grid {
+  align-items: stretch;
+}
+
+.ticket-card {
+  height: 100%;
+}
+
+.report-card-footer {
+  margin-top: auto;
+}

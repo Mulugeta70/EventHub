@@ -18,6 +18,7 @@ import Notfound from "./components/Pages/Notfound";
 import ForgotPassword from "./components/Auth/ForgotPassword";
 import ResetPassword from "./components/Auth/ResetPassword";
 import SavedEvents from "./components/SavedEvents/SavedEvents";
+import AdminReports from "./components/Admin/AdminReports";
 import "./App.css";
 
 function ScrollToTop() {
@@ -43,6 +44,7 @@ const knownRoutes = [
   "/about",
   "/terms",
   "/privacy",
+  "/admin/reports",
 ];
 
 export default function App() {
@@ -79,6 +81,16 @@ export default function App() {
           <Route path="/about" element={<About />} />
           <Route path="/terms" element={<Terms />} />
           <Route path="/privacy" element={<Privacy />} />
+          <Route
+            path="/admin/reports"
+            element={
+              currentUser?.user_type === "admin" ? (
+                <AdminReports />
+              ) : (
+                <Navigate to="/explore" />
+              )
+            }
+          />
           <Route path="*" element={<Notfound />} />
         </Routes>
       </main>
@@ -86,4 +98,3 @@ export default function App() {
     </div>
   );
 }
-

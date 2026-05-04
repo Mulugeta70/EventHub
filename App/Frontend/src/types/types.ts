@@ -1,4 +1,4 @@
-export type Role = "attendee" | "organizer";
+export type Role = "attendee" | "organizer" | "admin";
 
 export interface User {
   created_at: string | number | Date;
@@ -50,3 +50,12 @@ export interface Ticket {
   created_at?: string;
 }
 
+export interface Report {
+  report_id: number;
+  event: string;
+  event_title: string;
+  reporter_email: string;
+  reason: string;
+  details: string;
+  created_at: string;
+}

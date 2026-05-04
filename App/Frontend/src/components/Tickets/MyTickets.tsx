@@ -288,6 +288,7 @@ export default function MyTickets() {
 
   const [tickets, setTickets] = useState<TicketWithEvent[]>([]);
   const [createdEvents, setCreatedEvents] = useState<EventItem[]>([]);
+  const [allEvents, setAllEvents] = useState<EventItem[]>([]);
   const [loading, setLoading] = useState(true);
   const [editingEvent, setEditingEvent] = useState<EventItem | null>(null);
   const [expandedEventId, setExpandedEventId] = useState<string | null>(null);
@@ -311,6 +312,12 @@ export default function MyTickets() {
         const eventsRes = await request("/event/created/");
         const eventsData = await eventsRes.json();
         setCreatedEvents(eventsData);
+      }
+
+      if (currentUser?.user_type === "admin") {
+        const allRes = await request("/event/all/");
+        const allData = await allRes.json();
+        setAllEvents(allData);
       }
     } catch (error) {
       console.error("Failed to load data", error);
@@ -339,6 +346,7 @@ export default function MyTickets() {
         throw new Error(data?.detail || "Failed to delete event");
       }
       setCreatedEvents(prev => prev.filter(e => String(e.id) !== String(deletingEvent.id)));
+      setAllEvents(prev => prev.filter(e => String(e.id) !== String(deletingEvent.id)));
     } catch (error: any) {
       console.error("Failed to delete event", error);
       alert(error.message || "Could not delete event.");
@@ -470,6 +478,68 @@ export default function MyTickets() {
         </div>
         <div className="role-chip">Signed in as <strong>{role}</strong></div>
       </div>
+
+      {/* ── Admin: All Events ── */}
+      {role === "admin" && (
+        <section className="section">
+          <div className="section-top">
+            <h3>All Events</h3>
+            <span className="count">{allEvents.length}</span>
+          </div>
+
+          {allEvents.length === 0 ? (
+            <div className="empty">
+              <h4>No events found</h4>
+              <p>There are no events in the system.</p>
+            </div>
+          ) : (
+            <div className="tickets-grid">
+              {allEvents.map(event => (
+                <div className="ticket-card" key={event.id}>
+                  <div className="ticket-top">
+                    <span className="tag admin-tag">Admin</span>
+                    <span className="date">{formatDatetime(event.datetime)}</span>
+                  </div>
+
+                  <div className="title-row">
+                    <h4 className="title">{event.title}</h4>
+                    <div className="title-actions">
+                      <button className="edit-btn" title="Edit event" onClick={() => setEditingEvent(event)}>
+                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none"
+                          stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                          <path d="M17 3a2.85 2.85 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5Z" />
+                          <path d="m15 5 4 4" />
+                        </svg>
+                      </button>
+                      <button className="delete-btn" title="Delete event" onClick={() => setDeletingEvent(event)}>
+                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none"
+                          stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                          <path d="M3 6h18" />
+                          <path d="M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6" />
+                          <path d="M8 6V4c0-1 1-2 2-2h4c1 0 2 1 2 2v2" />
+                        </svg>
+                      </button>
+                    </div>
+                  </div>
+
+                  <p className="desc">{event.description}</p>
+
+                  <div className="meta">
+                    <div>
+                      <span className="meta-label">Location</span>
+                      <span className="meta-value">{formatLocation(event.location_detail) || "TBD"}</span>
+                    </div>
+                    <div>
+                      <span className="meta-label">Capacity</span>
+                      <span className="meta-value">{event.capacity}</span>
+                    </div>
+                  </div>
+                </div>
+              ))}
+            </div>
+          )}
+        </section>
+      )}
 
       {/* ── Organizer: Created Events ── */}
       {role === "organizer" && (

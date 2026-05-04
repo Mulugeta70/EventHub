@@ -23,7 +23,7 @@ export default function Profile() {
               {currentUser.first_name} {currentUser.last_name}
             </h1>
             <span className={`profile-role ${role}`}>
-              {role === "organizer" ? "Organizer" : "Attendee"}
+              {role === "organizer" ? "Organizer" : role === "admin" ? "Admin" : "Attendee"}
             </span>
           </div>
         </div>
