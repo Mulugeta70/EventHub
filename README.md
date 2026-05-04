@@ -142,6 +142,21 @@ python manage.py migrate && python manage.py runserver  # → localhost:8000
 
 ---
 
+## 📋 Contributions
+
+<div align="center">
+
+| Person       | Task      |
+|--------------|-------------- |
+| **Alfredo**  |      |
+| **Mulugeta** |         |
+| **Owen**     |      | 
+| **Vicki**    | login, logout, JWT, cookies, view & search event, email service, calendar integration  |
+
+</div>
+
+---
+
 <div align="center">
 
 ### ✅ Scrum reports and diagrams are located in the Project Journal folder!
