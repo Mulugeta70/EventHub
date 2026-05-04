@@ -150,7 +150,7 @@ python manage.py migrate && python manage.py runserver  # → localhost:8000
 |--------------|-------------- |
 | **Alfredo**  | Registration & login. Event creation, deletion, fetching, and registration. Django Admin, serializers, permissions. Github workflow. GCP. Bug fixes. |
 | **Mulugeta** | GCP, Bug Fixes        |
-| **Owen**     | GCP, Bug Fixes     | 
+| **Owen**     | Database creation, management. Event details, update, categories, tickets. Admin reports, tools. Documentation. GCP. Bug Fixes.     | 
 | **Vicki**    | login, logout, JWT, cookies, view & search event, email service, calendar integration, GCP, bug fixes  |
 
 </div>
