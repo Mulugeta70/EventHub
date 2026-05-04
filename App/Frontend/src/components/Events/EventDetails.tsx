@@ -79,7 +79,7 @@ function ReportModal({ eventId, eventTitle, onClose }: ReportModalProps) {
     setError(null);
 
     try {
-      const res = await request(`/event/report/${eventId}/`, {
+      const res = await request(`event/report/${eventId}/`, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
