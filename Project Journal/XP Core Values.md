@@ -5,3 +5,16 @@
 * Feedback
 * Courage
 * Respect
+
+
+## Communication and Feedback
+
+### Communication
+* Regular text communication
+* Everyone's ideas were valued
+* Thorough meetings
+
+### Feedback
+* Tested code and notified the team of bugs/issues
+* Peer-reviewed pull requests
+* Constructive feedback
