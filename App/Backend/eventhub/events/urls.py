@@ -85,4 +85,8 @@ urlpatterns = [
     path("favorites/", FavoriteListView.as_view(), name="favorite-list"),
     # post — add favorite, delete — remove favorite
     path("favorites/<int:event_id>/", FavoriteToggleView.as_view(), name="favorite-toggle"),
+    # put
+    path("update/<int:event_id>/", Update_Event_View.as_view(), name="update_event"),
+
+    
 ]
