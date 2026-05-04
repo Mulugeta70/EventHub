@@ -40,7 +40,7 @@ export default function AdminReports() {
   useEffect(() => {
     async function loadReports() {
       try {
-        const res = await request("/event/reports/");
+        const res = await request("event/reports/");
         if (res.ok) {
           const data = await res.json();
           setReports(data);
