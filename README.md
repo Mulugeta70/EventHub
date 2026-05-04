@@ -132,6 +132,16 @@ python manage.py migrate && python manage.py runserver  # → localhost:8000
 
 ---
 
+## 🎨 Design
+
+<div align="center">
+
+[![Figma Prototype](https://img.shields.io/badge/Figma-Prototype-a78bfa?style=for-the-badge&logo=figma&logoColor=white)](https://www.figma.com/design/JaWfndjdtEyrXpoDBODUEa/EventHub-Prototype?node-id=0-1&t=7K6qKXsE44CmWlvv-1)
+
+</div>
+
+---
+
 <div align="center">
 
 ### ✅ Scrum reports and diagrams are located in the Project Journal folder!
