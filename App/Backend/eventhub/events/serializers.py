@@ -126,9 +126,12 @@ class TicketSerializer(serializers.ModelSerializer):
         read_only_fields = ("ticket_id", "created_at")
 
 class EventReportSerializer(serializers.ModelSerializer):
+    event_title = serializers.CharField(source="event.title", read_only=True)
+    reporter_email = serializers.EmailField(source="user.email", read_only=True)
+
     class Meta:
         model = EventReport
-        fields = ["reason", "details"]
+        fields = ["report_id", "event", "event_title", "reporter_email", "reason", "details", "created_at"]
 
     def create(self, validated_data):
         return EventReport.objects.create(**validated_data)
