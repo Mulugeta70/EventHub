@@ -149,7 +149,7 @@ python manage.py migrate && python manage.py runserver  # → localhost:8000
 | Person       | Task      |
 |--------------|-------------- |
 | **Alfredo**  | Registration & login. Event creation, deletion, fetching, and registration. Django Admin, serializers, permissions. Github workflow. GCP. Bug fixes. |
-| **Mulugeta** | GCP, Bug Fixes        |
+| **Mulugeta** | GCP, Bug Fixes, UI/UX design, Login, signup, forgot/reset password, event registration, event discovery & search, favorites, , My Tickets, mobile menu, report event, Calendar export.        |
 | **Owen**     | Database creation, management. Event details, update, categories, tickets. Admin reports, tools. Documentation. GCP. Bug Fixes.     | 
 | **Vicki**    | login, logout, JWT, cookies, view & search event, email service, calendar integration, GCP, bug fixes  |
 
