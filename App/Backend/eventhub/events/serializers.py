@@ -131,13 +131,7 @@ class EventReportSerializer(serializers.ModelSerializer):
 
     class Meta:
         model = EventReport
-        fields = [
-            "report_id",
-            "event",
-            "event_title",
-            "reporter_email",
-            "reason",
-            "details",
-            "created_at",
-        ]
-        read_only_fields = ("report_id", "event", "event_title", "reporter_email", "created_at")
+        fields = ["report_id", "event", "event_title", "reporter_email", "reason", "details", "created_at"]
+
+    def create(self, validated_data):
+        return EventReport.objects.create(**validated_data)
