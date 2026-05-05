@@ -8,23 +8,17 @@
 ---
 ### 1. What tasks did I work on / complete?  
 
-**Alfredo:**  
-- Set up working load balancer  
-- Django admin page working  
-
-**Mulugeta:**  
-- Updated text and website UI  
-- Finalized Figma  
-
-**Vicki, Owen:**  
-- Completed diagram work  
-- README improvements  
+| Person     | Task      |
+|--------------|-------------- |
+| **Alfredo**   |  Set up working load balancer. Django admin page working |
+| **Mulugeta**   |  Updated text and website UI.Finalized Figma   |
+| **Owen/Vicki**|  Completed diagram work. README improvements    | 
 
 ### 2. What am I planning to work on next?  
 
-**Team:**  
-- Testing  
-- General improvements or fixes where needed  
+| Person     | Task      |
+|--------------|-------------- |
+| **All**|  Testing. General improvements or fixes where needed    |
 
 ### 3. What tasks are blocked?  
 
@@ -35,17 +29,13 @@
 
 ### 1. What tasks did I work on / complete?  
 
-**Mulugeta, Owen:**  
-- Set up the custom report tab for admin  
+| Person     | Task      |
+|--------------|-------------- |
+| **Alfredo**   | ixed bugs with organizer permissions  |
+| **Mulugeta/Owen**   |  Set up the custom report tab for admin    |
+| **Vicki**   | Fixed bugs with email  |
+| **All**|  pplication testing  | 
 
-**Vicki:**  
-- Fixed bugs with email  
-
-**Alfredo:**  
-- Fixed bugs with organizer permissions
-
-**Team:**
-- Application testing
 
 ### 2. What am I planning to work on next?  
 
