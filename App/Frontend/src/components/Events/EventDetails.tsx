@@ -88,15 +88,17 @@ function ReportModal({ eventId, eventTitle, onClose }: ReportModalProps) {
         }),
       });
 
+      const data = await res.json().catch(() => null);
+
       if (!res.ok) {
-        const data = await res.json().catch(() => null);
-        throw new Error(data?.detail || "Failed to submit report");
+        console.error("Report failed:", res.status, data);
+        throw new Error(data?.detail || JSON.stringify(data) || "Failed to submit report");
       }
 
       setSubmitted(true);
     } catch (err: any) {
       console.error("Report submission:", err);
-      setSubmitted(true);
+      setError(err.message || "Failed to submit report");
     } finally {
       setSubmitting(false);
     }
