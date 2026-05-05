@@ -79,7 +79,7 @@ function ReportModal({ eventId, eventTitle, onClose }: ReportModalProps) {
     setError(null);
 
     try {
-      const res = await request(`event/report/${eventId}/`, {
+      const res = await request(`event/api/report/${eventId}/`, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
@@ -228,14 +228,14 @@ export default function EventDetails() {
 
     async function loadEvent() {
       try {
-        const res = await request(`event/${id}/`);
+        const res = await request(`event/api/${id}/`);
         if (!res.ok) {
           throw new Error("Failed to load general event data");
         }
         const data = await res.json();
         setEvent(data[0]);
 
-        const res2 = await request(`event/${id}/remaining-capacity/`);
+        const res2 = await request(`event/api/${id}/remaining-capacity/`);
         if (!res2.ok) {
           throw new Error("Failed to load event capacity");
         }
@@ -244,7 +244,7 @@ export default function EventDetails() {
         setRemainingCapacity(remaining_capacity);
 
         try {
-          const res3 = await request(`event/${id}/save-event`);
+          const res3 = await request(`event/api/${id}/save-event`);
           if (res3.status === 403) {
             setCalendarData(null);
           } else if (!res3.ok) {
@@ -445,8 +445,7 @@ export default function EventDetails() {
                 )}
                 <p className="organizer-meta">{organizer.email}</p>
                 {organizer.website && (
-                  
-                   < a href={organizer.website}
+                  <a href={organizer.website}
                     target="_blank"
                     rel="noopener noreferrer"
                     className="organizer-website"
@@ -463,8 +462,7 @@ export default function EventDetails() {
         {!isPast && (
           calendarData?.calendar_ready ? (
             <div className="details-action-bar">
-              
-                < a href={calendarData.google_calendar_url}
+              <a href={calendarData.google_calendar_url}
                 target="_blank"
                 rel="noopener noreferrer"
                 className="details-action-btn calendar-btn"
@@ -523,8 +521,7 @@ export default function EventDetails() {
               />
             </div>
 
-            
-              < a href={directionsUrl}
+            <a href={directionsUrl}
               target="_blank"
               rel="noopener noreferrer"
               className="details-button"
