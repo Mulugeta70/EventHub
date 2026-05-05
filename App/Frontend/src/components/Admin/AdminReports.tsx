@@ -57,7 +57,7 @@ export default function AdminReports() {
   async function handleDeleteEvent(eventId: string) {
     setDeleteLoading(true);
     try {
-      const res = await request(`/event/delete/${eventId}/`, { method: "DELETE" });
+      const res = await request(`event/delete/${eventId}/`, { method: "DELETE" });
       if (res.ok) {
         setReports(prev => prev.filter(r => String(r.event) !== String(eventId)));
       }
