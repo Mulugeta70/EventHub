@@ -80,12 +80,12 @@ class Get_Category_Events(APIView):
         return Response(serializer.data, status=status.HTTP_200_OK)
     
 class Get_Attendees_View(APIView):
-    permission_classes = [IsAuthenticated, IsOrganizer, IsAdmin]
+    permission_classes = [IsAuthenticated, IsOrganizer]
 
     def get(self, request, event_id: int):
         event = get_object_or_404(Event, event_id=event_id)
 
-        if (not request.user.is_staff) and event.organizer != request.user:
+        if event.organizer != request.user:
             return Response({"detail": "Not allowed."}, status=status.HTTP_403_FORBIDDEN)
 
         tickets = Ticket.objects.filter(event=event).select_related("user")
