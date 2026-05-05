@@ -40,7 +40,7 @@ export default function AdminReports() {
   useEffect(() => {
     async function loadReports() {
       try {
-        const res = await request("event/api/reports/");
+        const res = await request("event/reports/");
         if (res.ok) {
           const data = await res.json();
           setReports(data);
@@ -57,7 +57,7 @@ export default function AdminReports() {
   async function handleDeleteEvent(eventId: string) {
     setDeleteLoading(true);
     try {
-      const res = await request(`event/api/delete/${eventId}/`, { method: "DELETE" });
+      const res = await request(`event/delete/${eventId}/`, { method: "DELETE" });
       if (res.ok) {
         setReports(prev => prev.filter(r => String(r.event) !== String(eventId)));
       }
@@ -172,7 +172,7 @@ export default function AdminReports() {
                 <div className="report-card-footer">
                   <button
                     className="btn secondary view-event-btn"
-                    onClick={() => navigate(`/event/api/${report.event}/`)}
+                    onClick={() => navigate(`/event/${report.event}`)}
                   >
                     View Event
                   </button>
