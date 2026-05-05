@@ -108,7 +108,7 @@ export default function CreateEvent() {
     }
   
     try {
-      const res = await request("event/create/", {
+      const res = await request("event/api/create/", {
         method: "POST",
         headers: {
           "Content-Type": "application/json"

@@ -25,7 +25,7 @@ export default function SavedEvents() {
 
     async function loadSaved() {
       try {
-        const res = await request("event/favorites/");
+        const res = await request("event/api/favorites/");
         if (!res.ok) throw new Error();
         const data = await res.json();
         setEvents(data);
@@ -42,7 +42,7 @@ export default function SavedEvents() {
   async function removeFavorite(eventId: string) {
     setRemovingId(eventId);
     try {
-      await request(`event/favorites/${eventId}/`, { method: "DELETE" });
+      await request(`event/api/favorites/${eventId}/`, { method: "DELETE" });
     } catch {
       // silently fail
     }
@@ -153,7 +153,7 @@ export default function SavedEvents() {
                     </div>
 
                     <div className="event-actions">
-                      <Link to={`/event/${event.id}`} className="btn-action primary">
+                      <Link to={`/event/api/${event.id}`} className="btn-action primary">
                         View Details
                       </Link>
                     </div>

@@ -19,7 +19,7 @@ export default function Home() {
   useEffect(() => {
     async function loadFeatured() {
       try {
-        const res = await request("event/all/");
+        const res = await request("event/api/all/");
         if (res.ok) {
           const data = await res.json();
           const upcoming = data

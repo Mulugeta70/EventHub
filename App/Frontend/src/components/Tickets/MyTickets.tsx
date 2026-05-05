@@ -102,7 +102,7 @@ function EditEventModal({ event, onClose, onSaved }: EditModalProps) {
     setError(null);
 
     try {
-      const res = await request(`event/update/${event.id}/`, {
+      const res = await request(`event/api/update/${event.id}/`, {
         method: "PATCH",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
@@ -227,7 +227,7 @@ function TicketActions({ event }: { event: EventItem }) {
   const [copied, setCopied] = useState(false);
 
   function handleCopyLink() {
-    const url = `${window.location.origin}/event/${event.id}`;
+    const url = `${window.location.origin}/event/api/${event.id}`;
     navigator.clipboard.writeText(url).then(() => {
       setCopied(true);
       setTimeout(() => setCopied(false), 2000);
@@ -304,18 +304,18 @@ export default function MyTickets() {
 
   async function loadData() {
     try {
-      const ticketsRes = await request("/event/my-tickets/");
+      const ticketsRes = await request("/event/api/my-tickets/");
       const ticketsData = await ticketsRes.json();
       setTickets(ticketsData);
 
       if (currentUser?.user_type === "organizer") {
-        const eventsRes = await request("/event/created/");
+        const eventsRes = await request("/event/api/created/");
         const eventsData = await eventsRes.json();
         setCreatedEvents(eventsData);
       }
 
       if (currentUser?.user_type === "admin") {
-        const allRes = await request("/event/all/");
+        const allRes = await request("/event/api/all/");
         const allData = await allRes.json();
         setAllEvents(allData);
       }
@@ -328,7 +328,7 @@ export default function MyTickets() {
 
   async function cancelTicket(eventId: string) {
     try {
-      await request(`/event/unregister/${eventId}/`, { method: "POST" });
+      await request(`/event/api/unregister/${eventId}/`, { method: "POST" });
       setTickets(prev => prev.filter(t => String(t.event) !== String(eventId)));
     } catch (error) {
       console.error("Failed to cancel ticket", error);
@@ -340,7 +340,7 @@ export default function MyTickets() {
     if (!deletingEvent) return;
     setDeleteLoading(true);
     try {
-      const res = await request(`/event/delete/${deletingEvent.id}/`, { method: "DELETE" });
+      const res = await request(`/event/api/delete/${deletingEvent.id}/`, { method: "DELETE" });
       if (!res.ok) {
         const data = await res.json().catch(() => null);
         throw new Error(data?.detail || "Failed to delete event");
@@ -365,7 +365,7 @@ export default function MyTickets() {
     if (attendeesMap[eventId]) return;
     setLoadingAttendees(eventId);
     try {
-      const res = await request(`/event/get/${eventId}/attendees/`);
+      const res = await request(`/event/api/get/${eventId}/attendees/`);
       if (res.ok) {
         const data = await res.json();
         setAttendeesMap(prev => ({ ...prev, [eventId]: data.attendees }));

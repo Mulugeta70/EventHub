@@ -158,16 +158,16 @@ export default function EventList() {
 
   async function loadEvents() {
     try {
-      const res = await request("event/all/");
+      const res = await request("event/api/all/");
       if (!res.ok) throw new Error("Failed to load events");
       const data = await res.json();
       setEvents(data);
       if (currentUser) {
-        const ticketsRes = await request("/event/my-tickets/");
+        const ticketsRes = await request("event/api/my-tickets/");
         if (ticketsRes.ok) setTickets(await ticketsRes.json());
 
         try {
-          const favRes = await request("event/favorites/");
+          const favRes = await request("event/api/favorites/");
           if (favRes.ok) {
             const favData = await favRes.json();
             setFavoriteIds(new Set(favData.map((f: any) => String(f.event_id || f.event || f.id))));
@@ -206,11 +206,11 @@ export default function EventList() {
 
     try {
       if (isFav) {
-        const res = await request(`event/favorites/${eventId}/`, { method: "DELETE" });
+        const res = await request(`event/api/favorites/${eventId}/`, { method: "DELETE" });
         if (!res.ok) throw new Error();
         showToast("Removed from favorites");
       } else {
-        const res = await request(`event/favorites/${eventId}/`, { method: "POST" });
+        const res = await request(`event/api/favorites/${eventId}/`, { method: "POST" });
         if (!res.ok) throw new Error();
         showToast("Saved to favorites!");
       }
@@ -276,7 +276,7 @@ export default function EventList() {
   async function register(eventId: string) {
     if (!currentUser) { navigate("/login"); return; }
     try {
-      const res = await request(`event/register/${eventId}/`, {
+      const res = await request(`event/api/register/${eventId}/`, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ event_id: eventId })
@@ -298,7 +298,7 @@ export default function EventList() {
 
   async function unregister(eventId: string) {
     try {
-      const res = await request(`/event/unregister/${eventId}/`, { method: "POST" });
+      const res = await request(`event/api/unregister/${eventId}/`, { method: "POST" });
       if (!res.ok) { showToast("Failed to unregister", "error"); return; }
       showToast("Successfully unregistered!");
       await loadEvents();
@@ -312,7 +312,7 @@ export default function EventList() {
     if (!deletingEvent) return;
     setDeleteLoading(true);
     try {
-      const res = await request(`/event/delete/${deletingEvent.id}/`, { method: "DELETE" });
+      const res = await request(`event/api/delete/${deletingEvent.id}/`, { method: "DELETE" });
       if (!res.ok) {
         const data = await res.json().catch(() => null);
         throw new Error(data?.detail || "Failed to delete event");
@@ -622,7 +622,7 @@ export default function EventList() {
                         {isFull ? "Event Full" : isFree ? "Register" : `Buy Ticket · $${price.toFixed(2)}`}
                       </button>
                     )}
-                    <Link to={`/event/${event.id}`} className="btn-action secondary">
+                    <Link to={`/event/api/${event.id}`} className="btn-action secondary">
                       View Details
                     </Link>
                   </div>
