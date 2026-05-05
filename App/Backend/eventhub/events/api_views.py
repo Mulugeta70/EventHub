@@ -203,33 +203,30 @@ class Update_Event_View(APIView):
     permission_classes = [IsAuthenticated, IsOrganizer]
 
     def get_object(self, pk):
-        return get_object_or_404(Event, event_id=pk)
+        return get_object_or_404(Event, pk=pk)
 
     def get(self, request, *args, **kwargs):
-        pk = self.kwargs.get("pk")
-        event = self.get_object(pk)
-
-        if not request.user.is_staff and event.organizer != request.user:
+        pk = self.kwargs.get('pk')
+        event = get_object_or_404(Event, pk=pk)
+        if (not request.user.is_staff) and event.organizer != request.user:
             return Response({"detail": "Not allowed."}, status=status.HTTP_403_FORBIDDEN)
-
-        serializer = EventSerializer(event)
-        return Response(serializer.data, status=status.HTTP_200_OK)
-
-    def patch(self, request, *args, **kwargs):
-        pk = self.kwargs.get("pk")
-        event = self.get_object(pk)
-
-        if not request.user.is_staff and event.organizer != request.user:
-            return Response({"detail": "Not allowed."}, status=status.HTTP_403_FORBIDDEN)
-
         serializer = EventSerializer(event, data=request.data, partial=True)
+        if serializer.is_valid():
+            return Response(serializer.data, status=status.HTTP_200_OK)
+        else:    
+            return Response(serializer.errors, status=status.HTTP_404_NOT_FOUND)
 
+    def patch(self, request, pk, *args, **kwargs):
+        pk = self.kwargs.get('pk')
+        event = self.get_object(pk)
+        if (not request.user.is_staff) and event.organizer != request.user:
+            return Response({"detail": "Not allowed."}, status=status.HTTP_403_FORBIDDEN)
+        serializer = EventSerializer(event, data=request.data, partial=True)
         if serializer.is_valid():
             serializer.save()
             return Response(serializer.data, status=status.HTTP_200_OK)
-
         return Response(serializer.errors, status=status.HTTP_400_BAD_REQUEST)
-    
+
 from urllib.parse import quote_plus
 
 def build_google_directions_url(location: Location, mode: str) -> str: 
